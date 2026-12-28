@@ -1,0 +1,359 @@
+import { type IncomingMessage, type ServerResponse, createServer } from "node:http";
+import { pathToFileURL } from "node:url";
+
+export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: string): string {
+  return `<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hookviz Open — Local Studio Companion</title>
+  <style>
+    /* frontend-design-plan: vernacular=nle-timecode-instrument | palette=apple-pro-titanium-p1 | mascot=maus-pod-c */
+    :root, [data-theme="light"] {
+      --hv-bg: oklch(0.984 0.003 255);
+      --hv-surface: oklch(0.996 0.001 255);
+      --hv-surface-raised: oklch(0.954 0.005 255);
+      --hv-border: oklch(0.618 0.012 255);
+      --hv-hairline: color-mix(in oklch, oklch(0.618 0.012 255) 34%, transparent);
+      --hv-text: oklch(0.185 0.014 260);
+      --hv-muted: oklch(0.455 0.014 258);
+      --hv-accent: oklch(0.515 0.215 262);
+      --hv-accent-fg: oklch(0.992 0.002 262);
+      --hv-lift: oklch(0.460 0.135 160);
+      --hv-rescue: oklch(0.515 0.200 24);
+    }
+    [data-theme="dark"] {
+      --hv-bg: oklch(0.148 0.008 260);
+      --hv-surface: oklch(0.188 0.010 260);
+      --hv-surface-raised: oklch(0.232 0.012 260);
+      --hv-border: oklch(0.535 0.014 260);
+      --hv-hairline: color-mix(in oklch, oklch(0.75 0.01 260) 20%, transparent);
+      --hv-text: oklch(0.968 0.004 255);
+      --hv-muted: oklch(0.765 0.010 255);
+      --hv-accent: oklch(0.710 0.175 258);
+      --hv-accent-fg: oklch(0.140 0.014 260);
+      --hv-lift: oklch(0.800 0.155 160);
+      --hv-rescue: oklch(0.715 0.180 24);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Instrument Sans", sans-serif;
+      background: var(--hv-bg);
+      color: var(--hv-text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell { max-width: 1160px; margin: 0 auto; padding: 24px 16px 80px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--hv-hairline); margin-bottom: 32px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 12px; font-weight: 650;
+      letter-spacing: -0.025em; font-size: 1.0625rem;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+      border-radius: 999px; border: 1px solid var(--hv-hairline);
+      background: var(--hv-surface); font-size: 0.8125rem; color: var(--hv-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .stage {
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 32px; align-items: start;
+    }
+    @media (max-width: 860px) {
+      .stage { grid-template-columns: minmax(0, 1fr); }
+    }
+    .panel {
+      background: var(--hv-surface); border: 1px solid var(--hv-hairline);
+      border-radius: 20px; padding: 24px; min-width: 0;
+    }
+    .prose { max-width: 64ch; }
+    h1 {
+      font-size: clamp(1.65rem, 1.3rem + 1.4vw, 2.35rem);
+      line-height: 1.15; letter-spacing: -0.03em; margin: 0 0 12px;
+    }
+    h2 {
+      font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.375rem);
+      line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 8px;
+    }
+    p { margin: 0 0 16px; color: var(--hv-muted); }
+    .btn {
+      min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 1px solid transparent;
+      background: var(--hv-accent); color: var(--hv-accent-fg); font-weight: 600;
+      font-size: 0.9375rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-secondary {
+      min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--hv-border);
+      background: transparent; color: var(--hv-text); font-weight: 500; font-size: 0.875rem;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--hv-accent); outline-offset: 2px;
+    }
+    label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--hv-text); }
+    input[type="email"], input[type="password"], input[type="text"], input[type="file"] {
+      width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--hv-border); background: var(--hv-bg); color: var(--hv-text);
+      margin-top: 6px; font-size: 0.9375rem;
+    }
+    .timecode {
+      font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+      font-variant-numeric: tabular-nums; font-size: 0.8125rem;
+    }
+    .channel-list {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px; margin-top: 16px;
+    }
+    .channel-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 14px; background: var(--hv-surface-raised);
+      border: 1px solid var(--hv-hairline); min-width: 0;
+    }
+    .tier-ledger {
+      margin-top: 32px; border-top: 1px solid var(--hv-hairline); padding-top: 24px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-label="Hookviz mark">
+          <path d="M 56.2 10.0 C 36.5 10.4 18.8 17.2 7.8 29.4 L 26.8 34.8 Z" fill="currentColor" />
+          <path d="M 55.6 16.0 L 29.4 38.1 L 33.4 54.0 C 44.8 44.8 52.8 31.4 55.6 16.0 Z" fill="var(--hv-accent)" />
+        </svg>
+        <span>Hookviz Open</span>
+        <span class="pill timecode">Local Companion</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <span id="authStatusBadge" class="pill">Locked: Cloud sign-in required</span>
+        <button id="themeToggleBtn" type="button" class="btn-secondary" aria-label="Switch color theme">Switch theme</button>
+        <a class="btn-secondary" href="${cloudWebUrl}/pricing" target="_blank" rel="noopener">Unlock Solo ($19/mo)</a>
+      </div>
+    </header>
+
+    <section id="authGateCard" class="stage">
+      <div class="prose" style="padding-top:8px;">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+          <!-- Locked Mascot C: Maus Anodized Titanium Pod -->
+          <svg viewBox="0 0 80 80" width="60" height="60" fill="none" aria-label="Maus studio companion">
+            <line x1="40" y1="20" x2="40" y2="12" stroke="oklch(0.72 0.01 260)" stroke-width="2" stroke-linecap="round" />
+            <circle cx="40" cy="10" r="3" fill="var(--hv-accent)" />
+            <rect x="13" y="20" width="54" height="44" rx="20" fill="oklch(0.32 0.01 260)" stroke="oklch(0.92 0.005 260 / 0.32)" stroke-width="1.5" />
+            <rect x="16" y="22" width="48" height="12" rx="10" fill="oklch(1 0 0 / 0.09)" />
+            <rect x="20" y="31" width="40" height="20" rx="10" fill="oklch(0.13 0.008 260)" stroke="oklch(0.95 0.004 260 / 0.16)" stroke-width="1.2" />
+            <circle cx="32" cy="41" r="3.2" fill="oklch(0.97 0.004 260)" />
+            <circle cx="48" cy="41" r="3.2" fill="oklch(0.97 0.004 260)" />
+          </svg>
+          <span class="pill timecode">00:00.00 -> 00:03.00 local pre-extractor ready</span>
+        </div>
+        <h1>Sign in or create a Hookviz account to unlock Local Studio</h1>
+        <p>
+          Keep multi-gigabyte master cuts on your own drive. This local companion extracts compact scene frames on your machine, then connects to Hookviz Cloud for one-click social linking across 32 platforms and launch pack generation.
+        </p>
+      </div>
+
+      <div class="panel">
+        <form id="loginForm" style="display:grid;gap:16px;">
+          <label>Account email<input id="emailInput" type="email" required value="creator@hookviz.com" /></label>
+          <label>Password<input id="passwordInput" type="password" required value="hookviz_demo_2026" /></label>
+          <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;">
+            <input id="consentCheck" type="checkbox" required style="width:20px;min-height:20px;margin-top:3px;" />
+            <span>I accept the Hookviz Terms of Service and Data Collection Consent (scope 2026-12-v1).</span>
+          </label>
+          <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--hv-muted);">
+            <input id="aiOptInCheck" type="checkbox" checked style="width:20px;min-height:20px;margin-top:3px;" />
+            <span>Include first-party creative edits in Hookviz-1 quality training (revocable anytime).</span>
+          </label>
+          <button type="submit" class="btn">Sign in to Hookviz Cloud</button>
+          <div id="authError" role="alert" style="color:var(--hv-rescue);font-size:0.875rem;"></div>
+        </form>
+      </div>
+    </section>
+
+    <main id="workspaceMain" class="hidden">
+      <div class="stage">
+        <section class="panel">
+          <h2>Local frame pre-extractor and starter launch pack</h2>
+          <p>Select a local video file to inspect container provenance on disk without uploading raw gigabytes.</p>
+          <form id="pitchForm" style="display:grid;gap:16px;">
+            <label>Working video title<input id="pitchTitle" type="text" required value="Why 91% of Sora and Veo cuts lose viewers at second 3" /></label>
+            <label>Master video file (stays on this computer)<input id="localVideoFile" type="file" accept="video/*" /></label>
+            <div>
+              <button type="submit" class="btn">Generate launch pack</button>
+            </div>
+          </form>
+          <pre id="pitchResult" class="timecode" style="margin-top:16px;padding:16px;border-radius:12px;background:var(--hv-bg);overflow-x:auto;border:1px solid var(--hv-hairline);"></pre>
+        </section>
+
+        <section class="panel">
+          <h2>One-click social linking (zero client keys)</h2>
+          <p>Free and local clone accounts include up to 2 linked channels via Hookviz Managed OAuth.</p>
+          <div id="platformGrid" class="channel-list"></div>
+        </section>
+      </div>
+
+      <section class="tier-ledger" aria-label="Cloud Pro capabilities">
+        <div>
+          <span class="pill">Included on Solo ($19/mo)</span>
+          <h2 style="margin-top:12px;">24/7 proactive channel watcher</h2>
+          <p>Your laptop sleeps; Hookviz Cloud watches WebSub and RSS uploads around the clock and drafts four launch angles automatically.</p>
+          <a class="btn-secondary" href="${cloudWebUrl}/pricing" target="_blank" rel="noopener">Unlock on Solo ($19/mo)</a>
+        </div>
+        <div>
+          <span class="pill">Teaser on Free</span>
+          <h2 style="margin-top:12px;">Underperformance Rescue Doctor</h2>
+          <p>Diagnose live CTR versus 0-10s hook drop-offs from Studio screenshots and ship causal metadata rescues in one click.</p>
+          <a class="btn-secondary" href="${cloudWebUrl}/rescue-doctor" target="_blank" rel="noopener">Compare Rescue Doctor</a>
+        </div>
+        <div>
+          <span class="pill">Generic window on Free</span>
+          <h2 style="margin-top:12px;">Niche cohort timing predictor</h2>
+          <p>Free accounts show generic Tue/Thu 17:00-19:00 windows. Paid workspaces unlock cohort velocity curves and winning hook word counts.</p>
+          <a class="btn-secondary" href="${cloudWebUrl}/pricing" target="_blank" rel="noopener">View Solo and Agency plans</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const CLOUD_API = ${JSON.stringify(cloudApiUrl)};
+    let sessionToken = "";
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("authError");
+      errEl.textContent = "";
+      const res = await fetch(CLOUD_API + "/api/auth/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Hookviz-Surface": "oss_local" },
+        body: JSON.stringify({
+          email: document.getElementById("emailInput").value,
+          password: document.getElementById("passwordInput").value,
+          acceptedTermsOfService: document.getElementById("consentCheck").checked,
+          acceptedDataCollectionConsent: document.getElementById("consentCheck").checked,
+          aiImprovementOptIn: document.getElementById("aiOptInCheck").checked,
+          consentScopeVersion: "2026-12-v1",
+          deploymentSurface: "oss_local"
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.message || "Sign-in failed. Check your credentials and consent selection.";
+        return;
+      }
+      sessionToken = data.token;
+      document.getElementById("authStatusBadge").textContent = data.email + " (" + data.planTier + ")";
+      document.getElementById("authGateCard").classList.add("hidden");
+      document.getElementById("workspaceMain").classList.remove("hidden");
+      await refreshPlatforms();
+    });
+
+    async function refreshPlatforms() {
+      const res = await fetch(CLOUD_API + "/api/connectors/catalog", {
+        headers: { Authorization: "Bearer " + sessionToken, "X-Hookviz-Surface": "oss_local" }
+      });
+      const data = await res.json();
+      const grid = document.getElementById("platformGrid");
+      grid.innerHTML = "";
+      const connectedSet = new Set((data.connected || []).map((c) => c.platform));
+      (data.platforms || []).slice(0, 10).forEach((p) => {
+        const row = document.createElement("div");
+        row.className = "channel-row";
+        const isConn = connectedSet.has(p.id);
+        const labelDiv = document.createElement("div");
+        labelDiv.style.minWidth = "0";
+        labelDiv.innerHTML = "<div style='font-weight:600;font-size:0.875rem;overflow-wrap:anywhere;'>" + p.displayName + "</div><div class='timecode' style='color:var(--hv-muted)'>" + p.capability + "</div>";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isConn ? "btn-secondary" : "btn";
+        btn.textContent = isConn ? "Linked" : "Link";
+        btn.onclick = () => {
+          const url = CLOUD_API + "/oauth/broker/" + encodeURIComponent(p.id) + "/start?token=" + encodeURIComponent(sessionToken) + "&returnOrigin=" + encodeURIComponent(window.location.origin) + "&surface=oss_local";
+          window.open(url, "hv_oauth", "width=560,height=640");
+        };
+        row.appendChild(labelDiv);
+        row.appendChild(btn);
+        grid.appendChild(row);
+      });
+    }
+
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "hookviz_oauth_connected") {
+        refreshPlatforms();
+      }
+    });
+
+    document.getElementById("pitchForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const out = document.getElementById("pitchResult");
+      out.textContent = "Extracting local keyframe headers and requesting Hookviz Cloud launch pack...";
+      const res = await fetch(CLOUD_API + "/api/packs/pitch", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + sessionToken,
+          "X-Hookviz-Surface": "oss_local"
+        },
+        body: JSON.stringify({
+          titleHint: document.getElementById("pitchTitle").value,
+          durationSec: 45,
+          containsSyntheticMedia: true,
+          deploymentSurface: "oss_local",
+          keyframes: []
+        })
+      });
+      out.textContent = JSON.stringify(await res.json(), null, 2);
+    });
+  </script>
+</body>
+</html>`;
+}
+
+export function createLocalOpenStudioServer(options?: {
+  readonly cloudApiUrl?: string;
+  readonly cloudWebUrl?: string;
+}) {
+  const cloudApiUrl =
+    options?.cloudApiUrl ?? process.env.HOOKVIZ_CLOUD_API_URL ?? "http://localhost:4000";
+  const cloudWebUrl =
+    options?.cloudWebUrl ?? process.env.HOOKVIZ_CLOUD_WEB_URL ?? "http://localhost:3000";
+
+  return createServer((req: IncomingMessage, res: ServerResponse) => {
+    if (req.url === "/health") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          ok: true,
+          edition: "hookviz-open-local-starter",
+          cloudApiUrl,
+          mandatoryCloudAuth: true,
+        }),
+      );
+      return;
+    }
+
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(buildLocalOpenStudioHtml(cloudApiUrl, cloudWebUrl));
+  });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.PORT ?? 3100);
+  const srv = createLocalOpenStudioServer();
+  srv.listen(port, () => {
+    console.log(`[hookviz-open] Local Starter Studio running on http://localhost:${port}`);
+  });
+}

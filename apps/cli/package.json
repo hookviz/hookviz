@@ -1,0 +1,17 @@
+{
+  "name": "@hookviz/cli",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "hookviz": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@hookviz/open-cloud-sdk": "workspace:*",
+    "@hookviz/open-local-extractor": "workspace:*"
+  }
+}

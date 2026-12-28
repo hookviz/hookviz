@@ -1,0 +1,13 @@
+services:
+  hookviz-local-studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hookviz-open-studio
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      HOOKVIZ_CLOUD_API_URL: ${HOOKVIZ_CLOUD_API_URL:-https://api.hookviz.com}
+      HOOKVIZ_CLOUD_WEB_URL: ${HOOKVIZ_CLOUD_WEB_URL:-https://hookviz.com}
+    restart: unless-stopped
