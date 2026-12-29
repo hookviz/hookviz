@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: hookviz-open-studio
+    container_name: hookviz-local-studio
     ports:
       - "${PORT:-3000}:3000"
     environment:

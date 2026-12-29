@@ -24,12 +24,13 @@ async function walkFiles(dir: string): Promise<string[]> {
   return files;
 }
 
-describe("repos/hookviz-open Strict Public/Proprietary Two-Repo Isolation Gate", () => {
+describe("repos/hookviz Strict Public/Proprietary Two-Repo Isolation Gate", () => {
   it("contains ZERO proprietary cloud imports, ZERO OAuth secrets, ZERO BigQuery/Admin code", async () => {
     const files = await walkFiles(OPEN_REPO_ROOT);
     expect(files.length).toBeGreaterThan(5);
 
     const forbiddenPatterns = [
+      "@hookviz/core",
       "@hookviz/security",
       "@hookviz/ai",
       "@hookviz/db",
@@ -37,6 +38,8 @@ describe("repos/hookviz-open Strict Public/Proprietary Two-Repo Isolation Gate",
       "@hookviz/connectors",
       "@hookviz/render",
       "HOOKVIZ_VAULT_MASTER_KEY",
+      "DODO_PAYMENTS_API_KEY",
+      "DODO_PAYMENTS_WEBHOOK_SECRET",
       "YOUTUBE_CLIENT_SECRET",
       "TIKTOK_CLIENT_SECRET",
       "INSTAGRAM_APP_SECRET",

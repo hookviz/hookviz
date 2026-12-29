@@ -1,11 +1,11 @@
 /**
  * @hookviz/open-cloud-sdk
- * Public Open-Source Thin Client for `hookviz-cloud` (`HOOKVIZ_CLOUD_API_URL`).
+ * Public Open-Source Thin Client for `hookviz-core` (`HOOKVIZ_CLOUD_API_URL`).
  *
  * SECURITY & ARCHITECTURE INVARIANTS:
  * 1. Contains ZERO social OAuth Client IDs/Secrets and ZERO raw upstream OAuth tokens.
  * 2. Contains ZERO proprietary AI prompts, scoring weights, Rescue Doctor, or paywall logic.
- * 3. Every operation requires a valid signed `hv_jwt_...` workspace session token from `hookviz-cloud`
+ * 3. Every operation requires a valid signed `hv_jwt_...` workspace session token from `hookviz-core`
  *    obtained via mandatory Sign-Up / Sign-In with explicit Terms & Data Collection Consent.
  */
 

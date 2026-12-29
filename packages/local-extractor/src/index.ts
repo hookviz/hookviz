@@ -1,6 +1,6 @@
 /**
  * @hookviz/open-local-extractor
- * Lightweight local pre-extractor in `repos/hookviz-open`.
+ * Lightweight local pre-extractor in `repos/hookviz`.
  * Inspects local video container headers & computes compact keyframe timestamps / envelopes locally
  * so multi-GB raw `.mp4` files stay on the creator's PC instead of consuming cloud upload bandwidth.
  */

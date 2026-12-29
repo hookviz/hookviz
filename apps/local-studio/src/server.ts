@@ -7,7 +7,7 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hookviz Open — Local Studio Companion</title>
+  <title>Hookviz — Local Studio Companion</title>
   <style>
     /* frontend-design-plan: vernacular=nle-timecode-instrument | palette=apple-pro-titanium-p1 | mascot=maus-pod-c */
     :root, [data-theme="light"] {
@@ -128,8 +128,8 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
           <path d="M 56.2 10.0 C 36.5 10.4 18.8 17.2 7.8 29.4 L 26.8 34.8 Z" fill="currentColor" />
           <path d="M 55.6 16.0 L 29.4 38.1 L 33.4 54.0 C 44.8 44.8 52.8 31.4 55.6 16.0 Z" fill="var(--hv-accent)" />
         </svg>
-        <span>Hookviz Open</span>
-        <span class="pill timecode">Local Companion</span>
+        <span>Hookviz</span>
+        <span class="pill timecode">Local Open-Source Companion</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <span id="authStatusBadge" class="pill">Locked: Cloud sign-in required</span>
@@ -337,7 +337,7 @@ export function createLocalOpenStudioServer(options?: {
       res.end(
         JSON.stringify({
           ok: true,
-          edition: "hookviz-open-local-starter",
+          edition: "hookviz-local-starter",
           cloudApiUrl,
           mandatoryCloudAuth: true,
         }),
@@ -354,6 +354,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const port = Number(process.env.PORT ?? 3100);
   const srv = createLocalOpenStudioServer();
   srv.listen(port, () => {
-    console.log(`[hookviz-open] Local Starter Studio running on http://localhost:${port}`);
+    console.log(`[hookviz] Local Starter Studio running on http://localhost:${port}`);
   });
 }
