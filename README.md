@@ -25,14 +25,15 @@ docker compose up
 
 Open **`http://localhost:3000`**, sign in or create a free Hookviz account, and connect YouTube, TikTok, Instagram, X, Facebook, LinkedIn, and 26+ additional platforms in 1 click.
 
-### Local CLI Companion (`npx @hookviz/cli`)
+### Local CLI Companion
 
-Prefer the terminal? Pre-extract keyframes locally and generate 4-angle Launch Packs straight from your repo or video folder:
+The CLI source lives in [`apps/cli`](apps/cli). Build it from a local checkout to pre-extract keyframes and generate Launch Packs from a video folder.
 
 ```bash
-npx @hookviz/cli login --email you@example.com --password "<password>" --accept-terms-and-consent
-npx @hookviz/cli connect --platform youtube
-npx @hookviz/cli pitch --title "Fixing the 0-3s Hook Cliff" --file ./raw-4k-master.mp4
+cp pnpm-workspace.standalone.yaml pnpm-workspace.yaml
+pnpm install
+pnpm build
+node apps/cli/dist/cli.js --help
 ```
 
 ---
@@ -152,6 +153,7 @@ flowchart LR
 
 - **Maintainer:** Ansh Upadhyay ([@byanshupadhyay](https://github.com/byanshupadhyay))
 - **License:** [Apache-2.0](LICENSE)
+- **Community:** Read the [contribution guide](CONTRIBUTING.md), [start a discussion](https://github.com/hookviz/hookviz/discussions), or [report a reproducible issue](https://github.com/hookviz/hookviz/issues/new/choose).
 - **Registry & Discovery Manifests:** [`server.json`](server.json) (Official MCP Registry `com.hookviz/hookviz`) and [`glama.json`](glama.json) (Glama.ai)
 - **Funding & Ecosystem Grants:** Compliant with [`funding.json`](funding.json) (`fundingjson.org` v1.1.1) for Zerodha **FLOSS/fund**, **FOSS United India**, and [GitHub Sponsors](https://github.com/sponsors/byanshupadhyay).
 

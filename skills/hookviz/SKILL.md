@@ -63,27 +63,27 @@ claude mcp add --transport http hookviz https://api.hookviz.com/mcp
 4. Call `update_pack_candidate` when the user asks for copy tweaks or approves a candidate.
 5. Before calling `schedule_or_draft_publish`, always show the exact target platform, caption, publish mode (`draft` vs `schedule`), scheduled UTC timestamp, and synthetic-media disclosure state, and obtain an explicit payload-bound `humanConfirmationToken` from the user. Never fabricate confirmation tokens or auto-schedule without explicit confirmation.
 
-## 4. Local Pre-Extraction via CLI (`npx @hookviz/cli`)
+## 4. Local Pre-Extraction via CLI
 
-When working with large local `.mp4` masters on the developer's machine, prefer `@hookviz/cli` so multi-GB video files remain on local disk while only compact keyframes and metadata are sent to Hookviz:
+Follow the [CLI build instructions](../../README.md#local-cli-companion) first. The CLI keeps large `.mp4` masters on disk and sends compact keyframes and metadata to Hookviz.
 
 ```bash
 # 1. Authenticate with your Hookviz account (mandatory; no anonymous offline mode)
-npx @hookviz/cli login --email you@example.com --password "<password>" --accept-terms-and-consent
+node apps/cli/dist/cli.js login --token "<Hookviz access token>"
 
 # 2. Check active session & linked social channels
-npx @hookviz/cli whoami
-npx @hookviz/cli channels
+node apps/cli/dist/cli.js whoami
+node apps/cli/dist/cli.js channels
 
 # 3. Link any of 32+ platforms in 1 click (zero developer API keys needed)
-npx @hookviz/cli connect --platform youtube
+node apps/cli/dist/cli.js connect --platform youtube
 
 # 4. Pre-extract local keyframes on disk and generate a 4-angle Launch Pack
-npx @hookviz/cli pitch --title "How We Fixed Our 0-3s Retention Cliff" --file ./raw-4k-master.mp4
+node apps/cli/dist/cli.js pitch --title "How We Fixed Our 0-3s Retention Cliff" --file ./raw-4k-master.mp4
 ```
 
 ## 5. Safety & Disclosure Rules
 
 - **Human-in-the-loop publishing:** `schedule_or_draft_publish` is gated by a cryptographic payload-bound `humanConfirmationToken`. Default to `draft` mode when the user does not specify a schedule time.
 - **AIGC transparency:** Always ask or verify whether the asset contains synthetic media (`containsSyntheticMedia`) and ensure `aigcDisclosureChecked` is explicitly confirmed when required.
-- **Local media privacy:** Never upload raw multi-GB `.mp4` masters through JSON tool arguments; use `npx @hookviz/cli pitch --file ...` or `create_quick_upload_session`.
+- **Local media privacy:** Use the CLI's `pitch --file` command for local pre-extraction. Use `create_quick_upload_session` when the creator explicitly approves sending source media to the hosted workspace.

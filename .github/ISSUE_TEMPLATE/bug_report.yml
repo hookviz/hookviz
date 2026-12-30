@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a reproducible problem with Hookviz.
+title: "Bug: "
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the affected component, Hookviz version or commit, operating system, and client version if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Give the smallest example that reproduces the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+      description: Redact credentials and personal data from logs. Use a public or synthetic sample if media is needed.
+    validations:
+      required: true

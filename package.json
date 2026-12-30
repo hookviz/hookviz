@@ -13,6 +13,11 @@
   "bugs": {
     "url": "https://github.com/hookviz/hookviz/issues"
   },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.1"
+  },
   "scripts": {
     "dev": "pnpm --filter @hookviz/open-local-studio dev",
     "build": "pnpm -r build",

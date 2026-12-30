@@ -27,15 +27,7 @@ interface McpServerManifest {
     readonly url?: string;
     readonly source?: string;
   };
-  readonly packages?: ReadonlyArray<{
-    readonly registryType?: string;
-    readonly registryBaseUrl?: string;
-    readonly identifier?: string;
-    readonly version?: string;
-    readonly transport?: {
-      readonly type?: string;
-    };
-  }>;
+  readonly packages?: ReadonlyArray<unknown>;
   readonly remotes?: ReadonlyArray<{
     readonly type?: string;
     readonly url?: string;
@@ -114,7 +106,7 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
     });
   });
 
-  it("provides a valid Official MCP Registry server.json with description <= 100 chars", async () => {
+  it("provides a remote-only MCP Registry manifest with a description of at most 100 characters", async () => {
     const manifest = await readJsonFile<McpServerManifest>("server.json");
 
     expect(manifest.$schema).toBe(
@@ -132,9 +124,7 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
       source: "github",
     });
 
-    const npmPkg = manifest.packages?.find((pkg) => pkg.identifier === "@hookviz/cli");
-    expect(npmPkg?.registryType).toBe("npm");
-    expect(npmPkg?.transport?.type).toBe("stdio");
+    expect(manifest.packages).toBeUndefined();
 
     const remote = manifest.remotes?.find((entry) => entry.type === "streamable-http");
     expect(remote?.url).toBe("https://api.hookviz.com/mcp");
@@ -221,7 +211,7 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
       "description: Diagnose 0-3s video retention drop-offs, render 0 ms editable Safe-Zone SVG thumbnails, pitch 4-angle Launch Packs, and schedule human-confirmed social posts via Hookviz Remote MCP or CLI.",
     );
     expect(skillMd).toContain("https://api.hookviz.com/mcp");
-    expect(skillMd).toContain("npx @hookviz/cli");
+    expect(skillMd).toContain("node apps/cli/dist/cli.js");
 
     const requiredTools = [
       "ingest_media_from_url",
