@@ -7,7 +7,7 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hookviz — Local Studio Companion</title>
+  <title>Hookviz: Local Studio Companion</title>
   <style>
     /* frontend-design-plan: vernacular=nle-timecode-instrument | palette=apple-pro-titanium-p1 | mascot=maus-pod-c */
     :root, [data-theme="light"] {
@@ -85,11 +85,25 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
       min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 1px solid transparent;
       background: var(--hv-accent); color: var(--hv-accent-fg); font-weight: 600;
       font-size: 0.9375rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none;
     }
     .btn-secondary {
       min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--hv-border);
       background: transparent; color: var(--hv-text); font-weight: 500; font-size: 0.875rem;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-google {
+      width: 100%; min-height: 44px; padding: 10px 16px; border-radius: 12px;
+      border: 1px solid var(--hv-border); background: var(--hv-surface-raised); color: var(--hv-text);
+      font-weight: 600; font-size: 0.9375rem; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .auth-divider {
+      display: flex; align-items: center; gap: 12px; margin: 16px 0;
+      color: var(--hv-muted); font-size: 0.8125rem;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: ""; flex: 1; height: 1px; background: var(--hv-hairline);
     }
     button:focus-visible, a:focus-visible, input:focus-visible {
       outline: 2px solid var(--hv-accent); outline-offset: 2px;
@@ -133,6 +147,7 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <span id="authStatusBadge" class="pill">Locked: Cloud sign-in required</span>
+        <button id="signOutBtn" type="button" class="btn-secondary hidden">Sign Out</button>
         <button id="themeToggleBtn" type="button" class="btn-secondary" aria-label="Switch color theme">Switch theme</button>
         <a class="btn-secondary" href="${cloudWebUrl}/pricing" target="_blank" rel="noopener">Unlock Solo ($19/mo)</a>
       </div>
@@ -155,21 +170,37 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
         </div>
         <h1>Sign in or create a Hookviz account to unlock Local Studio</h1>
         <p>
-          Keep multi-gigabyte master cuts on your own drive. This local companion extracts compact scene frames on your machine, then connects to Hookviz Cloud for one-click social linking across 32 platforms and launch pack generation.
+          Keep multi-gigabyte master cuts on your own drive. This local companion scans compact scene frames on your machine, then connects to Hookviz Cloud for one-click social linking across 32 platforms and launch pack generation.
         </p>
       </div>
 
       <div class="panel">
+        <a
+          id="googleSignInBtn"
+          class="btn-google"
+          href="${cloudApiUrl}/api/auth/google/start"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.13-1.57.38-2.29V6.62H1.29a11.99 11.99 0 0 0 0 10.76l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </a>
+
+        <div class="auth-divider">or sign in with email</div>
+
         <form id="loginForm" style="display:grid;gap:16px;">
           <label>Account email<input id="emailInput" type="email" required value="creator@hookviz.com" /></label>
           <label>Password<input id="passwordInput" type="password" required value="hookviz_demo_2026" /></label>
           <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;">
             <input id="consentCheck" type="checkbox" required style="width:20px;min-height:20px;margin-top:3px;" />
-            <span>I accept the Hookviz Terms of Service and Data Collection Consent (scope 2026-12-v1).</span>
+            <span>I agree to the Hookviz Terms of Service and Privacy Policy.</span>
           </label>
           <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--hv-muted);">
             <input id="aiOptInCheck" type="checkbox" checked style="width:20px;min-height:20px;margin-top:3px;" />
-            <span>Include first-party creative edits in Hookviz-1 quality training (revocable anytime).</span>
+            <span>Allow my own creative edits to help improve Hookviz suggestions (revocable anytime; your connected channel analytics are never used to train shared AI models).</span>
           </label>
           <button type="submit" class="btn">Sign in to Hookviz Cloud</button>
           <div id="authError" role="alert" style="color:var(--hv-rescue);font-size:0.875rem;"></div>
@@ -181,12 +212,12 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
       <div class="stage">
         <section class="panel">
           <h2>Local frame pre-extractor and starter launch pack</h2>
-          <p>Select a local video file to inspect container provenance on disk without uploading raw gigabytes.</p>
+          <p>Select a local video file to inspect container metadata on disk without uploading raw gigabytes.</p>
           <form id="pitchForm" style="display:grid;gap:16px;">
             <label>Working video title<input id="pitchTitle" type="text" required value="Why 91% of Sora and Veo cuts lose viewers at second 3" /></label>
             <label>Master video file (stays on this computer)<input id="localVideoFile" type="file" accept="video/*" /></label>
             <div>
-              <button type="submit" class="btn">Generate launch pack</button>
+              <button type="submit" class="btn">Generate Launch Pack</button>
             </div>
           </form>
           <pre id="pitchResult" class="timecode" style="margin-top:16px;padding:16px;border-radius:12px;background:var(--hv-bg);overflow-x:auto;border:1px solid var(--hv-hairline);"></pre>
@@ -194,7 +225,7 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
 
         <section class="panel">
           <h2>One-click social linking (zero client keys)</h2>
-          <p>Free and local clone accounts include up to 2 linked channels via Hookviz Managed OAuth.</p>
+          <p>Free and local companion accounts include up to 2 linked channels with one-click sign-in.</p>
           <div id="platformGrid" class="channel-list"></div>
         </section>
       </div>
@@ -203,13 +234,13 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
         <div>
           <span class="pill">Included on Solo ($19/mo)</span>
           <h2 style="margin-top:12px;">24/7 proactive channel watcher</h2>
-          <p>Your laptop sleeps; Hookviz Cloud watches WebSub and RSS uploads around the clock and drafts four launch angles automatically.</p>
+          <p>Your laptop sleeps; Hookviz Cloud watches new channel uploads around the clock and drafts four launch angles automatically.</p>
           <a class="btn-secondary" href="${cloudWebUrl}/pricing" target="_blank" rel="noopener">Unlock on Solo ($19/mo)</a>
         </div>
         <div>
           <span class="pill">Teaser on Free</span>
           <h2 style="margin-top:12px;">Underperformance Rescue Doctor</h2>
-          <p>Diagnose live CTR versus 0-10s hook drop-offs from Studio screenshots and ship causal metadata rescues in one click.</p>
+          <p>Diagnose live CTR versus 0-10s hook drop-offs from Studio screenshots and ship metadata rescues in one click.</p>
           <a class="btn-secondary" href="${cloudWebUrl}/rescue-doctor" target="_blank" rel="noopener">Compare Rescue Doctor</a>
         </div>
         <div>
@@ -224,13 +255,130 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
 
   <script>
     const CLOUD_API = ${JSON.stringify(cloudApiUrl)};
+    const TOKEN_STORAGE_KEY = "hv_local_studio_token";
+    const CONSENT_SCOPE = "2026-12-v1";
     let sessionToken = "";
+
+    function formatCapabilityLabel(capability) {
+      if (capability === "live") return "Live";
+      if (capability === "beta") return "Beta";
+      if (capability === "webhook_share_ready") return "Webhook Ready";
+      return String(capability || "Live")
+        .split("_")
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(" ");
+    }
+
+    function formatPlanTierLabel(planTier) {
+      if (planTier === "solo_19") return "Solo Plan";
+      if (planTier === "agency_49") return "Agency Plan";
+      return "Free Plan";
+    }
+
+    function setAuthenticatedWorkspace(email, planTier) {
+      document.getElementById("authStatusBadge").textContent =
+        email + " (" + formatPlanTierLabel(planTier) + ")";
+      document.getElementById("authGateCard").classList.add("hidden");
+      document.getElementById("workspaceMain").classList.remove("hidden");
+      document.getElementById("signOutBtn").classList.remove("hidden");
+    }
+
+    function clearAuthenticatedWorkspace() {
+      sessionToken = "";
+      try {
+        sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+      } catch (storageErr) {
+        void storageErr;
+      }
+      document.getElementById("authStatusBadge").textContent = "Locked: Cloud sign-in required";
+      document.getElementById("workspaceMain").classList.add("hidden");
+      document.getElementById("authGateCard").classList.remove("hidden");
+      document.getElementById("signOutBtn").classList.add("hidden");
+    }
+
+    const googleBtn = document.getElementById("googleSignInBtn");
+    googleBtn.setAttribute(
+      "href",
+      CLOUD_API + "/api/auth/google/start?returnTo=" + encodeURIComponent(window.location.origin),
+    );
 
     document.getElementById("themeToggleBtn").addEventListener("click", () => {
       const root = document.documentElement;
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
     });
+
+    document.getElementById("signOutBtn").addEventListener("click", async () => {
+      try {
+        await fetch(CLOUD_API + "/api/auth/logout", {
+          method: "POST",
+          credentials: "include",
+        });
+      } catch (logoutErr) {
+        void logoutErr;
+      }
+      clearAuthenticatedWorkspace();
+    });
+
+    async function hydrateFromToken(token) {
+      sessionToken = token;
+      try {
+        sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+      } catch (storageErr) {
+        void storageErr;
+      }
+      try {
+        const meRes = await fetch(CLOUD_API + "/api/auth/me", {
+          headers: {
+            Authorization: "Bearer " + token,
+            "X-Hookviz-Surface": "oss_local",
+          },
+          credentials: "include",
+        });
+        if (!meRes.ok) {
+          clearAuthenticatedWorkspace();
+          return;
+        }
+        const me = await meRes.json();
+        setAuthenticatedWorkspace(me.email, me.planTier);
+        await refreshPlatforms();
+      } catch (hydrateErr) {
+        void hydrateErr;
+      }
+    }
+
+    (function bootstrapAuthFromUrl() {
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const queryParams = new URLSearchParams(window.location.search);
+      const authError = queryParams.get("auth_error");
+      const callbackToken = hashParams.get("hv_token") || queryParams.get("hv_token");
+
+      if (authError) {
+        const errEl = document.getElementById("authError");
+        errEl.textContent =
+          authError === "google_oauth_not_configured"
+            ? "Google sign-in is not configured on this server yet. Please sign in with email."
+            : "Google sign-in was cancelled or could not be completed.";
+        window.history.replaceState(null, "", window.location.pathname);
+        return;
+      }
+
+      if (callbackToken) {
+        window.history.replaceState(null, "", window.location.pathname);
+        hydrateFromToken(callbackToken);
+        return;
+      }
+
+      try {
+        const savedToken = sessionStorage.getItem(TOKEN_STORAGE_KEY);
+        if (savedToken) {
+          hydrateFromToken(savedToken);
+        }
+      } catch (storageErr) {
+        void storageErr;
+      }
+    })();
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -239,13 +387,14 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
       const res = await fetch(CLOUD_API + "/api/auth/session", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Hookviz-Surface": "oss_local" },
+        credentials: "include",
         body: JSON.stringify({
           email: document.getElementById("emailInput").value,
           password: document.getElementById("passwordInput").value,
           acceptedTermsOfService: document.getElementById("consentCheck").checked,
           acceptedDataCollectionConsent: document.getElementById("consentCheck").checked,
           aiImprovementOptIn: document.getElementById("aiOptInCheck").checked,
-          consentScopeVersion: "2026-12-v1",
+          consentScopeVersion: CONSENT_SCOPE,
           deploymentSurface: "oss_local"
         })
       });
@@ -255,9 +404,12 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
         return;
       }
       sessionToken = data.token;
-      document.getElementById("authStatusBadge").textContent = data.email + " (" + data.planTier + ")";
-      document.getElementById("authGateCard").classList.add("hidden");
-      document.getElementById("workspaceMain").classList.remove("hidden");
+      try {
+        sessionStorage.setItem(TOKEN_STORAGE_KEY, data.token);
+      } catch (storageErr) {
+        void storageErr;
+      }
+      setAuthenticatedWorkspace(data.email, data.planTier);
       await refreshPlatforms();
     });
 
@@ -275,11 +427,21 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
         const isConn = connectedSet.has(p.id);
         const labelDiv = document.createElement("div");
         labelDiv.style.minWidth = "0";
-        labelDiv.innerHTML = "<div style='font-weight:600;font-size:0.875rem;overflow-wrap:anywhere;'>" + p.displayName + "</div><div class='timecode' style='color:var(--hv-muted)'>" + p.capability + "</div>";
+        const titleDiv = document.createElement("div");
+        titleDiv.style.fontWeight = "600";
+        titleDiv.style.fontSize = "0.875rem";
+        titleDiv.style.overflowWrap = "anywhere";
+        titleDiv.textContent = p.displayName;
+        const capDiv = document.createElement("div");
+        capDiv.className = "timecode";
+        capDiv.style.color = "var(--hv-muted)";
+        capDiv.textContent = formatCapabilityLabel(p.capability);
+        labelDiv.appendChild(titleDiv);
+        labelDiv.appendChild(capDiv);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = isConn ? "btn-secondary" : "btn";
-        btn.textContent = isConn ? "Linked" : "Link";
+        btn.textContent = isConn ? "Linked" : "Link Channel";
         btn.onclick = () => {
           const url = CLOUD_API + "/oauth/broker/" + encodeURIComponent(p.id) + "/start?token=" + encodeURIComponent(sessionToken) + "&returnOrigin=" + encodeURIComponent(window.location.origin) + "&surface=oss_local";
           window.open(url, "hv_oauth", "width=560,height=640");
@@ -299,7 +461,7 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
     document.getElementById("pitchForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const out = document.getElementById("pitchResult");
-      out.textContent = "Extracting local keyframe headers and requesting Hookviz Cloud launch pack...";
+      out.textContent = "Scanning local frames and requesting Hookviz Cloud launch pack...";
       const res = await fetch(CLOUD_API + "/api/packs/pitch", {
         method: "POST",
         headers: {

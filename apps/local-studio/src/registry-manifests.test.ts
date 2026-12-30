@@ -221,7 +221,8 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
       "description: Diagnose 0-3s video retention drop-offs, render 0 ms editable Safe-Zone SVG thumbnails, pitch 4-angle Launch Packs, and schedule human-confirmed social posts via Hookviz Remote MCP or CLI.",
     );
     expect(skillMd).toContain("https://api.hookviz.com/mcp");
-    expect(skillMd).toContain("npx @hookviz/cli");
+    expect(skillMd).toContain("node apps/cli/dist/cli.js");
+    expect(skillMd.includes("npx @hookviz/cli")).toBe(false);
 
     const requiredTools = [
       "ingest_media_from_url",
@@ -244,6 +245,10 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
     expect(readme).toContain("0:00-0:03");
     expect(readme).toContain("docker compose up");
     expect(readme).toContain("http://localhost:3000");
+    expect(readme).toContain("http://localhost:3100");
+    expect(readme).toContain("pnpm dev");
+    expect(readme).toContain("node apps/cli/dist/cli.js");
+    expect(readme.includes("npx @hookviz/cli")).toBe(false);
     expect(readme).toContain("https://api.hookviz.com/mcp");
     expect(readme).toContain("Claude Code");
     expect(readme).toContain("Cursor");
@@ -268,6 +273,11 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
       "funding.json",
       "skills/hookviz/SKILL.md",
       "README.md",
+      "CONTRIBUTING.md",
+      "CODE_OF_CONDUCT.md",
+      ".github/FUNDING.yml",
+      ".github/ISSUE_TEMPLATE/bug_report.yml",
+      ".github/ISSUE_TEMPLATE/feature_request.yml",
     ];
     for (const relPath of allOwnedTextFiles) {
       const content = await readFile(join(OPEN_REPO_ROOT, relPath), "utf8");

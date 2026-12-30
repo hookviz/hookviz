@@ -13,9 +13,11 @@ Hookviz aligns second-by-second retention drops against your opening frames, ren
 
 ---
 
-## 3-Line Quickstart (Local Studio)
+## Quickstart (Local Studio)
 
-Run the open-source Hookviz Local Studio on your machine so multi-GB `.mp4` files stay on your disk while compact keyframes sync to your Hookviz workspace:
+Run the open-source Hookviz Local Studio on your machine so multi-GB `.mp4` files stay on your disk while compact keyframes sync to your Hookviz workspace.
+
+### Option A: Docker Compose (`http://localhost:3000`)
 
 ```bash
 git clone https://github.com/hookviz/hookviz.git
@@ -23,16 +25,32 @@ cd hookviz
 docker compose up
 ```
 
-Open **`http://localhost:3000`**, sign in or create a free Hookviz account, and connect YouTube, TikTok, Instagram, X, Facebook, LinkedIn, and 26+ additional platforms in 1 click.
+Open **`http://localhost:3000`**, continue with Google or sign in with your free Hookviz account, and connect YouTube, TikTok, Instagram, X, Facebook, LinkedIn, and 26+ additional platforms in 1 click.
 
-### Local CLI Companion (`npx @hookviz/cli`)
-
-Prefer the terminal? Pre-extract keyframes locally and generate 4-angle Launch Packs straight from your repo or video folder:
+### Option B: Monorepo Source Development (`http://localhost:3100`)
 
 ```bash
-npx @hookviz/cli login --email you@example.com --password "<password>" --accept-terms-and-consent
-npx @hookviz/cli connect --platform youtube
-npx @hookviz/cli pitch --title "Fixing the 0-3s Hook Cliff" --file ./raw-4k-master.mp4
+git clone https://github.com/hookviz/hookviz.git
+cd hookviz
+pnpm install
+pnpm dev
+```
+
+When running from source via `pnpm dev`, Local Studio listens on **`http://localhost:3100`**.
+
+### Local CLI Companion (`@hookviz/cli`)
+
+Prefer the terminal? Build the repository packages once and run the compiled `@hookviz/cli` binary (`node apps/cli/dist/cli.js`), or run directly from TypeScript source during development:
+
+```bash
+# Build workspace packages once, then execute the compiled CLI binary:
+pnpm build
+node apps/cli/dist/cli.js login --email you@example.com --password "<password>" --accept-terms-and-consent
+node apps/cli/dist/cli.js connect --platform youtube
+node apps/cli/dist/cli.js pitch --title "Fixing the 0-3s Hook Cliff" --file ./raw-4k-master.mp4
+
+# Or run directly via pnpm during local development:
+pnpm --filter @hookviz/cli exec tsx src/cli.ts whoami
 ```
 
 ---
@@ -89,13 +107,13 @@ Register a Remote MCP Connector with:
 
 Using Claude Code, Antigravity, Cursor, or `awesome-llm-apps`? Install the repository's ready-to-run skill at [`skills/hookviz/SKILL.md`](skills/hookviz/SKILL.md) to give your coding or creator agent full workflows across all 7 Hookviz MCP tools:
 
-1. `ingest_media_from_url` (SSRF-guarded remote video ingest + 4-layer provenance)
+1. `ingest_media_from_url` (SSRF-guarded remote video ingest + media metadata)
 2. `create_quick_upload_session` (pre-authenticated direct PUT dropzone for large media)
-3. `pitch_launch_pack` (4-angle Launch Pitch: Curiosity Gap, Contrarian Proof, Visual Stakes, Direct Blueprint)
+3. `pitch_launch_pack` (4-angle Launch Pitch: Curiosity Gap, Contrarian, Visual Stakes, Blueprint)
 4. `diagnose_underperforming_post` (Rescue Doctor for `0-3s` hook drop-offs, CTR bottlenecks, and pacing cliffs)
 5. `render_thumbnail_blueprint` (`0 ms` deterministic editable SVG Safe-Zone thumbnail rendering)
-6. `update_pack_candidate` (creator edits + approve/tweak/kill workflow)
-7. `schedule_or_draft_publish` (human-confirmed 32-platform draft/schedule publishing with AIGC disclosure checks)
+6. `update_pack_candidate` (creator edits + approve/tweak/discard workflow)
+7. `schedule_or_draft_publish` (human-confirmed 32-platform draft/schedule publishing with AI-generated video disclosure checks)
 
 ---
 
@@ -106,7 +124,7 @@ Using Claude Code, Antigravity, Cursor, or `awesome-llm-apps`? Install the repos
 | `0:00-0:03` frame-aligned retention cliff diagnosis | Yes (Rescue Doctor + A/B fixes) | No | No |
 | `0 ms` editable SVG thumbnails with platform Safe-Zone masks | Yes (TikTok, Reels, Shorts, YouTube) | No (static image upload only) | Basic auto-frame grabs |
 | Multi-GB `.mp4` stays on local disk (local keyframe extraction) | Yes (Local Studio & `@hookviz/cli`) | No (full video upload required) | No (full cloud upload required) |
-| 1-click 32+ platform OAuth publishing (human-confirmed) | Yes (zero developer app setup) | Yes (manual queue / OAuth) | Limited direct posting |
+| 1-click 32+ platform social publishing (human-confirmed) | Yes (zero developer app setup) | Yes (manual queue / OAuth) | Limited direct posting |
 | Remote Streamable HTTP MCP + runnable Agent Skill | Yes (`https://api.hookviz.com/mcp`) | Limited / third-party wrappers | No |
 | Open-source Apache-2.0 local studio & CLI | Yes (`github.com/hookviz/hookviz`) | Buffer: No / Postiz: AGPL-3.0 | No (closed source) |
 
@@ -114,20 +132,20 @@ Using Claude Code, Antigravity, Cursor, or `awesome-llm-apps`? Install the repos
 
 ## Architecture
 
-Multi-GB `.mp4` masters never leave your local disk. Local Studio and `@hookviz/cli` extract compact keyframes and metadata locally, then communicate over authenticated HTTPS / Streamable HTTP MCP with the Hookviz Engine for retention diagnosis, Safe-Zone SVG packaging, and 1-click Managed OAuth publishing:
+Multi-GB `.mp4` masters never leave your local disk. Local Studio (`localhost:3000` via Docker or `localhost:3100` via `pnpm dev`) and `@hookviz/cli` extract compact keyframes and metadata locally, then communicate over authenticated HTTPS / Streamable HTTP MCP with Hookviz Cloud for retention diagnosis, Safe-Zone SVG packaging, and 1-click social publishing:
 
 ```mermaid
 flowchart LR
-  subgraph Local["Local Machine (localhost:3000 & @hookviz/cli)"]
+  subgraph Local["Local Machine (localhost:3000 / :3100 & @hookviz/cli)"]
     Raw["Multi-GB .mp4 Master (Stays on Local Disk)"]
     Extractor["Local Keyframe & Mono Audio Pre-Extractor"]
     Raw --> Extractor
   end
 
-  subgraph Engine["Authenticated Hookviz Engine (api.hookviz.com /mcp)"]
+  subgraph Engine["Authenticated Hookviz Cloud (api.hookviz.com /mcp)"]
     Rescue["0-3s Retention Rescue Doctor & 4-Angle Launch Pack"]
     Svg["0 ms Editable Safe-Zone SVG Renderer"]
-    OAuth["1-Click Managed OAuth Broker (Human-Confirmed)"]
+    OAuth["1-Click Social Account Linking (Human-Confirmed)"]
   end
 
   subgraph Destinations["32+ Connected Creator Platforms"]
@@ -152,7 +170,8 @@ flowchart LR
 
 - **Maintainer:** Ansh Upadhyay ([@byanshupadhyay](https://github.com/byanshupadhyay))
 - **License:** [Apache-2.0](LICENSE)
+- **Community & Contributions:** See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
 - **Registry & Discovery Manifests:** [`server.json`](server.json) (Official MCP Registry `com.hookviz/hookviz`) and [`glama.json`](glama.json) (Glama.ai)
-- **Funding & Ecosystem Grants:** Compliant with [`funding.json`](funding.json) (`fundingjson.org` v1.1.1) for Zerodha **FLOSS/fund**, **FOSS United India**, and [GitHub Sponsors](https://github.com/sponsors/byanshupadhyay).
+- **Funding & Ecosystem Grants:** Compliant with [`funding.json`](funding.json) (`fundingjson.org` v1.1.1) and [`.github/FUNDING.yml`](.github/FUNDING.yml) for Zerodha **FLOSS/fund**, **FOSS United India**, and [GitHub Sponsors](https://github.com/sponsors/byanshupadhyay).
 
 If Hookviz helps your videos survive the `0:00-0:03` retention cliff, please **star [`github.com/hookviz/hookviz`](https://github.com/hookviz/hookviz)** to support open-source creator tooling.

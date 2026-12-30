@@ -1,0 +1,42 @@
+name: Feature Request
+description: Propose a workflow enhancement for Hookviz Local Studio, CLI, or MCP tools
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share the creator or agent workflow you want to unlock in Hookviz.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Target Area
+      options:
+        - Local Studio Companion
+        - CLI & Local Frame Pre-Extractor (@hookviz/cli)
+        - Remote MCP Tools & Agent Skill
+        - Safe-Zone SVG Thumbnail Templates
+        - Social Channel Integrations
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Creator or Developer Problem
+      description: What friction are you solving when packaging or rescuing a video?
+      placeholder: "When exporting a 9:16 short from DaVinci Resolve, I want to..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the ideal CLI flag, UI control, or MCP tool behavior.
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I am interested in submitting a pull request under Apache-2.0 for this feature.
