@@ -237,11 +237,10 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
     }
   });
 
-  it("provides a developer-grade README.md with top demo GIF, MCP setup, Mermaid diagram, comparison table, and zero placeholders or em-dashes", async () => {
+  it("provides a developer-grade README.md with MCP setup, Mermaid diagram, comparison table, and zero broken demo embeds, placeholders, or em-dashes", async () => {
     const readme = await readFile(join(OPEN_REPO_ROOT, "README.md"), "utf8");
-    const firstTenLines = readme.split("\n").slice(0, 10).join("\n");
 
-    expect(firstTenLines).toContain("docs/demo.gif");
+    expect(readme.includes("docs/demo.gif")).toBe(false);
     expect(readme).toContain("0:00-0:03");
     expect(readme).toContain("docker compose up");
     expect(readme).toContain("http://localhost:3000");

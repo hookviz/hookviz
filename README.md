@@ -1,6 +1,6 @@
 # Hookviz
 
-![Hookviz 0:00-0:03 Retention Dip Rescue & 0 ms Editable SVG Safe-Zone Demo](docs/demo.gif)
+<!-- Human-edited launch video embed will be placed here -->
 
 **Fix the `0:00-0:03` retention cliff before your video dies.**
 
