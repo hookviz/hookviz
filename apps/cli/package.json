@@ -1,7 +1,14 @@
 {
   "name": "@hookviz/cli",
   "version": "0.1.0",
+  "description": "Hookviz CLI and local video frame pre-extractor companion authenticated with Hookviz Cloud.",
   "license": "Apache-2.0",
+  "mcpName": "com.hookviz/hookviz",
+  "homepage": "https://hookviz.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hookviz/hookviz.git"
+  },
   "type": "module",
   "bin": {
     "hookviz": "./dist/cli.js"

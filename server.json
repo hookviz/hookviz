@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.hookviz/hookviz",
+  "title": "Hookviz",
+  "description": "0-3s video retention rescue, editable Safe-Zone SVG thumbnails, and 32-platform OAuth publishing.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/hookviz/hookviz",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@hookviz/cli",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.hookviz.com/mcp"
+    }
+  ]
+}

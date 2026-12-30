@@ -1,0 +1,78 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.1.json",
+  "version": "v1.1.1",
+  "entity": {
+    "type": "individual",
+    "role": "maintainer",
+    "name": "Ansh Upadhyay",
+    "email": "opensource@hookviz.com",
+    "description": "Creator and lead maintainer of Hookviz, an open-source local video companion, deterministic Safe-Zone SVG thumbnail toolkit, and MCP workflow ecosystem for video creators.",
+    "webpageUrl": {
+      "url": "https://hookviz.com",
+      "wellKnown": "https://hookviz.com/.well-known/funding-manifest-urls"
+    }
+  },
+  "projects": [
+    {
+      "guid": "hookviz",
+      "name": "Hookviz",
+      "description": "Open-source local video frame pre-extraction studio, CLI, editable 0 ms Safe-Zone SVG thumbnail blueprints, and MCP Registry tooling for rescuing 0-3s video retention cliffs.",
+      "webpageUrl": {
+        "url": "https://hookviz.com"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/hookviz/hookviz"
+      },
+      "licenses": ["spdx:Apache-2.0"],
+      "tags": ["mcp", "video", "creator-tools", "svg", "open-source"]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "github-sponsors",
+        "type": "payment-provider",
+        "address": "https://github.com/sponsors/byanshupadhyay",
+        "description": "Recurring and one-time open-source sponsorships via GitHub Sponsors."
+      },
+      {
+        "guid": "oss-grants",
+        "type": "other",
+        "address": "https://hookviz.com/funding.json",
+        "description": "Institutional and ecosystem open-source grants (FLOSS/fund and FOSS United India). Contact opensource@hookviz.com for grant coordination."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "floss-fund-grant",
+        "status": "active",
+        "name": "FLOSS/fund Ecosystem Grant",
+        "description": "Funds Apache-2.0 maintenance for Hookviz local keyframe pre-extraction, deterministic Safe-Zone SVG tooling, CLI releases, and open MCP specification compliance.",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "one-time",
+        "channels": ["oss-grants", "github-sponsors"]
+      },
+      {
+        "guid": "foss-united-grant",
+        "status": "active",
+        "name": "FOSS United India Grant",
+        "description": "Supports open-source creator infrastructure developed in India, local-first video workflows, contributor documentation, and Apache-2.0 releases.",
+        "amount": 0,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": ["oss-grants", "github-sponsors"]
+      },
+      {
+        "guid": "github-sponsors",
+        "status": "active",
+        "name": "GitHub Sponsors Supporter",
+        "description": "Monthly individual or organization sponsorship sustaining Hookviz CLI, Local Studio, and MCP Registry maintenance.",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "monthly",
+        "channels": ["github-sponsors"]
+      }
+    ]
+  }
+}

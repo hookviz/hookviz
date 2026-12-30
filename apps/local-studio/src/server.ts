@@ -125,8 +125,8 @@ export function buildLocalOpenStudioHtml(cloudApiUrl: string, cloudWebUrl: strin
     <header class="topbar">
       <div class="brand">
         <svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-label="Hookviz mark">
-          <path d="M 56.2 10.0 C 36.5 10.4 18.8 17.2 7.8 29.4 L 26.8 34.8 Z" fill="currentColor" />
-          <path d="M 55.6 16.0 L 29.4 38.1 L 33.4 54.0 C 44.8 44.8 52.8 31.4 55.6 16.0 Z" fill="var(--hv-accent)" />
+          <path d="M 58.0 8.0 L 6.0 28.0 L 27.0 34.5 Z" fill="currentColor" />
+          <path d="M 58.0 13.5 L 30.0 38.0 L 36.0 57.0 Z" fill="var(--hv-accent)" />
         </svg>
         <span>Hookviz</span>
         <span class="pill timecode">Local Open-Source Companion</span>
