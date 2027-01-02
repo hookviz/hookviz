@@ -8,7 +8,8 @@ Local Studio is the browser companion for your Hookviz workspace. Use a camera e
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-com.hookviz%2Fhookviz-0A66C2.svg)](server.json)
-[![Glama manifest](https://img.shields.io/badge/Glama-glama.json-10B981.svg)](glama.json)
+[![Glama MCP Server](https://img.shields.io/badge/Glama-MCP_Server-10B981.svg)](https://glama.ai/mcp/servers/hookviz/hookviz)
+[![Glama Remote Connector](https://img.shields.io/badge/Glama-Remote_Connector-059669.svg)](https://glama.ai/mcp/connectors/com.hookviz/hookviz)
 [![Funding Manifest](https://img.shields.io/badge/funding.json-v1.1.1-F59E0B.svg)](funding.json)
 
 ---
@@ -214,7 +215,7 @@ flowchart LR
 - **Maintainer:** Ansh Upadhyay ([@byanshupadhyay](https://github.com/byanshupadhyay))
 - **License:** [Apache-2.0](LICENSE)
 - **Community & Contributions:** See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
-- **Registry & Discovery Manifests:** [`server.json`](server.json) (Official MCP Registry `com.hookviz/hookviz`), [`gemini-extension.json`](gemini-extension.json) (Gemini CLI), [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) (Claude Code), [`plugin.json`](plugin.json) (Antigravity), and [`glama.json`](glama.json) (Glama.ai)
+- **Registry & Discovery Manifests:** [`server.json`](server.json) (Official MCP Registry `com.hookviz/hookviz`), [`gemini-extension.json`](gemini-extension.json) (Gemini CLI), [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) (Claude Code), [`plugin.json`](plugin.json) (Antigravity), and [`glama.json`](glama.json) ([Glama MCP Server](https://glama.ai/mcp/servers/hookviz/hookviz) and [Glama Remote Connector](https://glama.ai/mcp/connectors/com.hookviz/hookviz))
 - **Funding & Ecosystem Grants:** Compliant with [`funding.json`](funding.json) (`fundingjson.org` v1.1.1) and [`.github/FUNDING.yml`](.github/FUNDING.yml) for Zerodha **FLOSS/fund**, **FOSS United India**, and [GitHub Sponsors](https://github.com/sponsors/byanshupadhyay).
 
 If Hookviz saves you hours after every render and helps your videos clear the `0:00-0:03` retention cliff, please **star [`github.com/hookviz/hookviz`](https://github.com/hookviz/hookviz)** to support open-source creator automation.
