@@ -1,7 +1,7 @@
 {
   "name": "@hookviz/cli",
   "version": "0.1.0",
-  "description": "Hookviz CLI and local video frame pre-extractor companion authenticated with Hookviz Cloud.",
+  "description": "Draft titles and hooks in Hookviz Cloud using text and optional local MP4 or MOV duration.",
   "license": "Apache-2.0",
   "mcpName": "com.hookviz/hookviz",
   "homepage": "https://hookviz.com",

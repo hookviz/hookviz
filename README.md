@@ -2,9 +2,9 @@
 
 <!-- Human-edited launch video embed will be placed here -->
 
-**You shoot or generate the video. Your AI agent automates 100% of everything after, from Chat, CLI, MCP, Local Studio, or Web.**
+**Preview a finished cut on your device. Draft titles, opening lines and thumbnail text with Hookviz Cloud.**
 
-Built for **Influencers, YouTubers, Content Creators, and AI Video Makers** exporting finished cuts from Google Flow/Veo, OpenAI Sora, Higgsfield, Kling, ComfyUI, CapCut, DaVinci Resolve, or Camera. Hookviz ingests your finished video locally without uploading multi-GB `4K .mp4` masters, scores the `0:00-0:03` (`0-3s`) retention hook, automates 4-angle titles, `0 ms` editable Safe-Zone SVG thumbnails, captions, chapters, and AI-compliance labels, publishes across 32+ platforms in 1 click without developer API keys, and answers *"How is my latest upload doing?"* or *"Rescue my stalled video"* with live retention analytics.
+Local Studio is the browser companion for your Hookviz workspace. Use a camera export, an edited cut or an AI-generated video. Playback is local and optional. Drafts are based on the details you type.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-com.hookviz%2Fhookviz-0A66C2.svg)](server.json)
@@ -15,16 +15,16 @@ Built for **Influencers, YouTubers, Content Creators, and AI Video Makers** expo
 
 ## Why Creators & AI Filmmakers Use Hookviz
 
-- **Keep Multi-GB `4K .mp4` Masters on Local Disk:** Pre-extract compact keyframes and container metadata on your machine via Local Studio or `@hookviz/cli` instead of waiting on multi-gigabyte cloud uploads.
+- **Local playback:** Preview a browser-supported video and scrub through the opening without uploading the file.
 - **Automated Post-Video Packaging (`0:00-0:03` Hook + Safe-Zone Art):** Score your opening `0-3s` frames and generate 4 tested title angles (`Curiosity Gap`, `Contrarian`, `Visual Stakes`, `Blueprint`), `0 ms` editable SVG thumbnails with YouTube `16:9` and TikTok/Reels/Shorts `9:16` UI Safe-Zone masks, chapters, tags, and synthetic-media compliance labels.
 - **1-Click Automated Publishing Across 32+ Platforms:** Connect YouTube, TikTok, Instagram, X, LinkedIn, Facebook, Threads, Bluesky, and 24+ additional destinations in 1 click with zero developer app keys, gated by human-confirmed publishing tokens.
-- **Live Post-Upload Retention Analytics & Rescues:** Ask *"How is my latest upload doing?"* or *"Rescue my stalled video"* directly from ChatGPT, Claude, Gemini, Cursor, CLI, or Web to pinpoint exact `0:00-0:03` and `0:14` drop-offs and ship A/B metadata rescues without opening 10 analytics tabs.
+- **Live Post-Upload Retention Analytics & Rescues:** Ask *"How is my latest upload doing?"* or *"Rescue my stalled video"* directly from ChatGPT, Claude, Gemini, Cursor, or Web to pinpoint exact `0:00-0:03` and `0:14` drop-offs and ship A/B metadata rescues without opening 10 analytics tabs.
 
 ---
 
 ## Quickstart (Local Studio)
 
-Run the open-source Hookviz Local Studio (featuring **Director**, your interactive 3D AI producer companion) on your machine so multi-GB `4K .mp4` files stay on local disk while compact keyframes sync to your Hookviz agent workspace.
+Sign in to Hookviz Cloud with Google or email. Both methods require agreement to the terms, privacy policy and necessary data collection. AI training is optional. The email form starts unchecked. Google uses the workspace setting. Review the current setting and turn it off in Studio.
 
 ### Option A: Docker Compose (`http://localhost:3000`)
 
@@ -34,7 +34,7 @@ cd hookviz
 docker compose up
 ```
 
-Open **`http://localhost:3000`**, continue with Google or sign in with your free Hookviz account, and connect YouTube, TikTok, Instagram, X, Facebook, LinkedIn, and 26+ additional platforms in 1 click.
+Open **`http://localhost:3000`**. Docker uses the hosted services by default. After sign-in, choose a video if you want to preview it, then enter a working title. Connecting a channel is optional. Availability depends on the configured providers and your plan.
 
 ### Option B: Monorepo Source Development (`http://localhost:3100`)
 
@@ -46,22 +46,45 @@ pnpm install
 pnpm dev
 ```
 
-When running from source via `pnpm dev`, Local Studio listens on **`http://localhost:3100`**.
+Open **`http://localhost:3100`**. Source development expects an API on port 4000 and a web app on port 3000. To use hosted services instead, replace the last command with `HOOKVIZ_CLOUD_API_URL=https://api.hookviz.com HOOKVIZ_CLOUD_WEB_URL=https://hookviz.com pnpm dev`.
 
 ### Local CLI Companion (`@hookviz/cli`)
 
-Prefer automating post-video launches from the terminal or shell scripts? Build the repository packages once and run the compiled `@hookviz/cli` binary (`node apps/cli/dist/cli.js`), or run directly from TypeScript source during development:
+Use Git, Node.js 22.12+ and pnpm. From a fresh public checkout, complete the workspace setup in Option B through `pnpm install`. Run these commands from the checkout root.
 
 ```bash
-# Build workspace packages once, then execute the compiled CLI binary:
-pnpm build
-node apps/cli/dist/cli.js login --email you@example.com --password "<password>" --accept-terms-and-consent
-node apps/cli/dist/cli.js connect --platform youtube
-node apps/cli/dist/cli.js pitch --title "Why 91% of Sora and Veo Cuts Lose Viewers at Second 3" --file ./raw-4k-master.mp4
-
-# Or run directly via pnpm during local development:
-pnpm --filter @hookviz/cli exec tsx src/cli.ts whoami
+pnpm --filter @hookviz/cli... build
+node apps/cli/dist/cli.js --help
+node apps/cli/dist/cli.js login --help
 ```
+
+Replace the email below. The hosted service creates an account for a new email. Use the last flag only if you accept the terms and necessary data collection. Type your password at the hidden prompt. AI training is optional and off by default. Add `--ai-opt-in` only if you want to allow it.
+
+```bash
+node apps/cli/dist/cli.js login --api-url https://api.hookviz.com --email you@example.com --accept-terms-and-consent
+node apps/cli/dist/cli.js whoami
+```
+
+The CLI saves a session in `~/.config/hookviz/session.json`. Without `--api-url`, login uses the saved service, then `HOOKVIZ_CLOUD_API_URL`, then `http://localhost:4000`. Sign in again to change services. For automation, pipe one line from a secret manager to `login --password-stdin` with email and consent, or use `login --token-stdin` with an existing Hookviz session. Keep passwords, tokens and private connection links out of logs and chat.
+
+#### Request four drafts
+
+```bash
+node apps/cli/dist/cli.js pitch --title "Desk lamp" --transcript "Watch the light move."
+```
+
+Cloud saves the drafts and returns JSON. Each successful request uses your plan allowance. Cloud receives the title, optional transcript, a synthetic media disclosure (false by default) and the CLI as the source. Add `--synthetic` for AI-generated media. The CLI does not infer this from names or headers.
+
+Optionally add `--file ./cut.mp4` to include the declared duration from a supported MP4 or MOV up to four hours. The CLI reads container metadata with bounded reads. It sends no path, media bytes, frames or audio. It cannot evaluate the actual footage. If the duration is missing, omit the file to request drafts with text alone.
+
+#### Link a channel
+
+```bash
+node apps/cli/dist/cli.js channels
+node apps/cli/dist/cli.js connect --platform youtube
+```
+
+Choose an ID from `connectablePlatforms` within your plan limit. Open the private link, finish authorization and run `channels` again to check the account. Linking does not publish a post.
 
 ---
 
@@ -135,50 +158,29 @@ Using Claude Code, Antigravity, Cursor, or `awesome-llm-apps`? Install the repos
 
 | Capability | Hookviz | Social Schedulers (Buffer / Postiz) | AI Auto-Clippers (OpusClip) |
 | --- | --- | --- | --- |
-| 100% end-to-end post-video agent automation (Chat, CLI, MCP, Web) | Yes (`https://api.hookviz.com/mcp` + `@hookviz/cli`) | Limited / manual queue setup | No |
+| Request text drafts from the terminal | Yes (authenticated CLI) | Varies by product | Varies by product |
 | Live *"How is my latest upload doing?"* `0:00-0:03` retention rescue | Yes (Rescue Doctor + 1-click A/B fixes) | No | No |
 | `0 ms` editable Safe-Zone thumbnails (`16:9` & `9:16` masks) | Yes (TikTok, Reels, Shorts, YouTube) | No (static image upload only) | Basic auto-frame grabs |
-| Multi-GB `4K .mp4` stays on local disk (local keyframe extraction) | Yes (Local Studio & `@hookviz/cli`) | No (full video upload required) | No (full cloud upload required) |
+| Preview a finished cut on your device | Yes (Local Studio) | Varies by product | Varies by product |
 | 1-click 32+ platform social publishing (human-confirmed, zero API keys) | Yes (with AI-compliance label checks) | Yes (manual queue / OAuth) | Limited direct posting |
 | Open-source Apache-2.0 local studio & CLI | Yes (`github.com/hookviz/hookviz`) | Buffer: No / Postiz: AGPL-3.0 | No (closed source) |
 
 ---
 
-## Architecture
+## Local Studio architecture
 
-Multi-GB `4K .mp4` masters never leave your local disk. Local Studio (`localhost:3000` via Docker or `localhost:3100` via `pnpm dev`) and `@hookviz/cli` pre-extract compact keyframes and container metadata locally, then coordinate over authenticated HTTPS and Streamable HTTP MCP with your Hookviz agent workspace for packaging, Safe-Zone thumbnail rendering, 32-platform publishing, and live post-upload retention rescues:
+Local Studio serves the interface on your machine. The browser reads a selected video for playback. The file, filename, duration and frames stay on your device. Removing the preview or signing out releases the local file reference.
+
+Sign-in, consent and channel connections use Hookviz Cloud. Creating drafts sends the working title, optional opening line and AI disclosure with your workspace and request identifiers. Cloud saves the results. Template drafts may use a different topic. Connecting a channel does not publish anything.
 
 ```mermaid
 flowchart LR
-  subgraph Creators["Finished Cut (Camera, DaVinci, CapCut, Veo, Sora, Kling)"]
-    Raw["Multi-GB 4K .mp4 Master (Stays on Local Disk)"]
-    Extractor["Local Studio (:3000 / :3100) & @hookviz/cli Pre-Extractor"]
-    Raw --> Extractor
+  subgraph Local["Your device"]
+    Raw["Video file"] --> Preview["Browser playback"]
+    Form["Title, opening line and AI disclosure"]
   end
-
-  subgraph Agent["Hookviz Post-Video Agent Engine (api.hookviz.com/mcp)"]
-    Pack["0-3s Hook Score & 4-Angle Titles / Chapters / AI Labels"]
-    Svg["0 ms Safe-Zone Thumbnail Renderer (16:9 & 9:16)"]
-    Publish["1-Click 32-Platform Broker (Human-Confirmed)"]
-    Rescue["Live Retention Analytics & Rescue Doctor"]
-  end
-
-  subgraph Destinations["32+ Connected Creator Platforms"]
-    YT["YouTube & Shorts"]
-    TT["TikTok"]
-    IG["Instagram Reels"]
-    More["X, LinkedIn, Facebook & 26+ More"]
-  end
-
-  Extractor -->|"Compact Keyframes + Metadata (HTTPS / OAuth 2.1)"| Pack
-  Pack --> Svg
-  Svg --> Publish
-  Publish --> YT
-  Publish --> TT
-  Publish --> IG
-  Publish --> More
-  YT -.->|"How is my latest upload doing?"| Rescue
-  Rescue -.->|"1-Click Title & Thumbnail Rescue"| Svg
+  Form -->|Create four drafts| Cloud["Hookviz Cloud"]
+  Cloud --> Cards["Titles, opening lines and thumbnail text"]
 ```
 
 ---

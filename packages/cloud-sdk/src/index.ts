@@ -24,10 +24,13 @@ export interface CloudPlatformCatalogEntry {
   readonly id: string;
   readonly displayName: string;
   readonly category: string;
+  readonly canConnect: boolean;
   readonly capability: "live" | "beta" | "webhook_share_ready";
 }
 
 export interface CloudConnectedChannel {
+  readonly workspaceId: string;
+  readonly mode: string;
   readonly connectionId: string;
   readonly platform: string;
   readonly displayName: string;
@@ -44,11 +47,12 @@ export interface LocalExtractedFramePayload {
 
 export interface StarterLaunchPackRequest {
   readonly titleHint: string;
-  readonly durationSec: number;
+  readonly durationSec?: number;
+  readonly ingestionSurface?: "cli" | "studio_web";
   readonly transcriptText?: string;
   readonly originalCreationTool?: string;
   readonly containsSyntheticMedia: boolean;
-  readonly keyframes: readonly LocalExtractedFramePayload[];
+  readonly keyframes?: readonly LocalExtractedFramePayload[];
 }
 
 export interface CloudApiError {
@@ -113,24 +117,29 @@ export class HookvizCloudClient {
     });
   }
 
-  public buildOneClickOAuthPopupUrl(input: {
-    readonly token: string;
-    readonly platform: string;
-    readonly returnOrigin: string;
-  }): string {
-    if (!input.token || !input.token.startsWith("hv_jwt_")) {
-      throw new Error("Authenticated Hookviz Cloud session token (hv_jwt_...) is required.");
-    }
-    const params = new URLSearchParams({
-      token: input.token,
-      returnOrigin: input.returnOrigin,
-      surface: this.surface,
-    });
-    return `${this.baseUrl}/oauth/broker/${encodeURIComponent(input.platform)}/start?${params.toString()}`;
+  public getProfile(token: string): Promise<CloudSdkResult<Omit<CloudAuthSession, "token">>> {
+    return this.authenticatedRequest(token, "/api/auth/me", { method: "GET" });
+  }
+
+  public startChannelConnection(
+    token: string,
+    platform: string,
+  ): Promise<
+    CloudSdkResult<{
+      readonly workspaceId: string;
+      readonly authorizeUrl: string;
+    }>
+  > {
+    return this.authenticatedRequest(
+      token,
+      `/api/connectors/${encodeURIComponent(platform)}/start`,
+      { method: "POST", body: "{}" },
+    );
   }
 
   public async listPlatformCatalog(token: string): Promise<
     CloudSdkResult<{
+      readonly workspaceId: string;
       readonly platforms: readonly CloudPlatformCatalogEntry[];
       readonly connected: readonly CloudConnectedChannel[];
       readonly maxConnectedChannels: number;
@@ -195,6 +204,8 @@ export class HookvizCloudClient {
     try {
       const res = await this.fetchFn(`${this.baseUrl}${path}`, {
         ...init,
+        redirect: "error",
+        signal: AbortSignal.timeout(path.startsWith("/api/packs/") ? 90000 : 15000),
         headers: {
           "Content-Type": "application/json",
           "X-Hookviz-Surface": this.surface,

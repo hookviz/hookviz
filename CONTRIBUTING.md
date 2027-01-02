@@ -1,6 +1,6 @@
 # Contributing to Hookviz Open-Source
 
-Thank you for helping improve Hookviz Local Studio, `@hookviz/cli`, and the Hookviz Agent Skill. Every contribution helps video creators keep multi-gigabyte master cuts on their own hardware while diagnosing `0:00-0:03` retention drop-offs and rendering Safe-Zone SVG thumbnails.
+Thank you for helping improve Hookviz Local Studio, `@hookviz/cli`, and the Hookviz Agent Skill. Local playback and CLI duration checks keep media on the device. Drafts use Hookviz Cloud.
 
 ## Local Development Setup
 
@@ -25,9 +25,16 @@ Local Studio starts on **`http://localhost:3100`**.
 To build and execute the CLI locally:
 
 ```bash
-pnpm build
+pnpm --filter @hookviz/cli... build
 node apps/cli/dist/cli.js --help
+node apps/cli/dist/cli.js pitch --help
 ```
+
+### CLI compatibility
+
+The CLI uses `readMovieDuration(path)` in place of the former `preExtractLocalMediaHeader` helper. It returns a number of seconds and throws for unsupported timing. There are no placeholder frames, filename guesses or fixed durations. Keep video decoding outside the CLI pitch path.
+
+Channel linking uses `startChannelConnection(token, platform)` in place of the former URL builder. Treat the returned provider link as private. Use `login --api-url` to select a different API origin before sending account requests. The CLI now verifies session tokens online and rejects missing, repeated and unknown options.
 
 ### Running via Docker Compose (`http://localhost:3000`)
 

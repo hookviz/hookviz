@@ -25,8 +25,10 @@ export function assertValidHookvizCloudSessionToken(token: string): void {
       );
     }
   }
-  if (!token.startsWith("hv_jwt_")) {
-    throw new Error("Expected a valid Hookviz Cloud session token starting with hv_jwt_.");
+  if (!/^hv_jwt_[A-Za-z0-9._-]+$/.test(token)) {
+    throw new Error(
+      "Use a Hookviz Cloud session token or sign in with email. Studio access tokens are for MCP.",
+    );
   }
 }
 

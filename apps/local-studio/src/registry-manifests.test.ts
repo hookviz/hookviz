@@ -208,7 +208,7 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
     expect(skillMd.startsWith("---\n")).toBe(true);
     expect(skillMd).toContain("name: hookviz\n");
     expect(skillMd).toContain(
-      "description: Diagnose 0-3s video retention drop-offs, render 0 ms editable Safe-Zone SVG thumbnails, pitch 4-angle Launch Packs, and schedule human-confirmed social posts via Hookviz Remote MCP or CLI.",
+      "description: Request text drafts with the Hookviz CLI or use Hookviz Remote MCP for packaging, retention review and human-confirmed scheduling.",
     );
     expect(skillMd).toContain("https://api.hookviz.com/mcp");
     expect(skillMd).toContain("node apps/cli/dist/cli.js");

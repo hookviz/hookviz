@@ -58,11 +58,32 @@ describe("repos/hookviz Strict Public/Proprietary Two-Repo Isolation Gate", () =
     }
   });
 
-  it("renders mandatory Hookviz Cloud sign-in + consent gate and 1-click OAuth broker UI", () => {
+  it("requires agreement before either sign-in method and keeps optional consent off", () => {
     const html = buildLocalOpenStudioHtml("http://localhost:4000", "http://localhost:3000");
-    expect(html).toContain("Sign in or create a Hookviz account to unlock Local Studio");
-    expect(html).toContain("2026-12-v1");
-    expect(html).toContain("/oauth/broker/");
-    expect(html).toContain("Unlock on Solo ($19/mo)");
+    expect(html).toContain("Sign in to Local Studio");
+    expect(html).toContain('data-consent="2026-12-v1"');
+    expect(html).toContain('id="consentCheck" required');
+    expect(html).toContain('id="aiOptInCheck">');
+    expect(html).toContain("Continue with Google");
+    expect(html).toContain('id="workspaceMain" hidden');
+    expect(html).not.toMatch(/founder@|Hookviz-1|autopilot|Maus|Director|<pre\b/i);
+  });
+
+  it("uses the authenticated channel flow without putting the session in a link", async () => {
+    const channels = await readFile(join(HERE, "channels.js"), "utf8");
+    const client = await readFile(join(HERE, "cloud.js"), "utf8");
+    expect(channels).toContain("connectors/${platform.id}/start");
+    expect(client).toContain("Authorization: `Bearer ${token}`");
+    expect(channels).not.toMatch(/\/oauth\/broker\/|[?&]token=/);
+    expect(buildLocalOpenStudioHtml("https://api.example.test", "https://example.test")).toContain(
+      'href="https://example.test/pricing"',
+    );
+  });
+
+  it("only configures secure origins or local development services", () => {
+    const html = (url: string) => buildLocalOpenStudioHtml(url, "http://localhost:3000");
+    expect(() => html("http://example.test")).toThrow();
+    expect(() => html("https://name:password@example.test")).toThrow();
+    expect(html("https://example.test/path?secret")).toContain('data-api="https://example.test"');
   });
 });

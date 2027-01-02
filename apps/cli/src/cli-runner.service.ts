@@ -1,196 +1,256 @@
-import { readFile } from "node:fs/promises";
-import { HookvizCloudClient } from "@hookviz/open-cloud-sdk";
-import { preExtractLocalMediaHeader } from "@hookviz/open-local-extractor";
+import {
+  type CloudAuthSession,
+  type CloudSdkResult,
+  HookvizCloudClient,
+} from "@hookviz/open-cloud-sdk";
+import { readMovieDuration } from "@hookviz/open-local-extractor";
+import { parseCommand } from "./arguments.js";
 import {
   assertValidHookvizCloudSessionToken,
   getDefaultCliConfigPath,
   loadCliSession,
   saveCliSession,
 } from "./cli-config.service.js";
+import { readCredential } from "./credentials.js";
 
 export interface CliExecutionDeps {
   readonly configPath?: string;
   readonly fetchFn?: typeof fetch;
   readonly stdout?: (line: string) => void;
   readonly stderr?: (line: string) => void;
+  readonly readSecret?: (prompt: boolean) => Promise<string>;
 }
 
-function readFlag(args: readonly string[], flag: string): string | undefined {
-  const idx = args.indexOf(flag);
-  if (idx < 0) return undefined;
-  return args[idx + 1];
+function apiOrigin(value: string) {
+  const invalid = "Use an HTTPS API origin or a local development address. Run login --help.";
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw Error(invalid);
+  }
+  if (
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash ||
+    (url.protocol !== "https:" &&
+      !(url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))
+  )
+    throw Error(invalid);
+  return url.origin;
+}
+
+function result<T>(response: CloudSdkResult<T>): T {
+  if (response.ok) return response.data;
+  switch (response.error.status) {
+    case 401:
+      throw Error("AUTH_REQUIRED: Check your sign-in details or run login again.");
+    case 402:
+      throw Error("Your plan limit was reached. Check usage in Studio.");
+    case 403:
+      throw Error("Access denied. Check your workspace with whoami.");
+    case 404:
+      throw Error("Unavailable for this workspace. Check channels and the API address.");
+    case 429:
+      throw Error("Too many requests. Wait before trying again.");
+    case 400:
+    case 422:
+      throw Error("Cloud could not accept the request. Check your inputs and try again.");
+    default:
+      throw Error("Cloud could not confirm the request. Check your API address and connection.");
+  }
+}
+
+function text(v: unknown): v is string {
+  return typeof v === "string" && v.trim().length > 0;
+}
+
+function checkProfile(
+  profile: { email: string; workspaceId: string; planTier: string; consentScopeVersion: string },
+  expected?: string,
+) {
+  if (
+    !text(profile?.email) ||
+    !text(profile.workspaceId) ||
+    (expected && expected !== profile.workspaceId) ||
+    !["free", "solo_19", "agency_49"].includes(profile.planTier) ||
+    profile.consentScopeVersion !== "2026-12-v1"
+  ) {
+    throw Error("Could not verify the workspace and consent. Sign in again with email.");
+  }
+}
+
+async function execute(
+  argv: readonly string[],
+  deps: CliExecutionDeps,
+  out: (line: string) => void,
+) {
+  const parsed = parseCommand(argv);
+  if (parsed.help !== undefined) return out(parsed.help);
+  const { name, values } = parsed;
+  if (name === "version") return out("0.1.0");
+  const configPath = deps.configPath ?? getDefaultCliConfigPath();
+  const stored = await loadCliSession(configPath);
+  const apiUrl = apiOrigin(
+    typeof values["api-url"] === "string" ? values["api-url"] : stored.cloudApiUrl,
+  );
+  const client = new HookvizCloudClient({
+    baseUrl: apiUrl,
+    surface: "cli",
+    ...(deps.fetchFn ? { fetchFn: deps.fetchFn } : {}),
+  });
+  if (name === "login") {
+    const read = deps.readSecret ?? readCredential;
+    const byToken = values.token !== undefined || values["token-stdin"];
+    let token: string;
+    let profile: Omit<CloudAuthSession, "token">;
+    if (byToken) {
+      if (
+        Object.keys(values).some((k) => !["token", "token-stdin", "api-url"].includes(k)) ||
+        (values.token && values["token-stdin"])
+      )
+        throw Error("Choose a single token or email sign-in method. Run login --help.");
+      token = typeof values.token === "string" ? values.token : await read(false);
+      assertValidHookvizCloudSessionToken(token);
+      profile = result(await client.getProfile(token));
+    } else {
+      if (!values["accept-terms-and-consent"])
+        throw Error(
+          "CONSENT_REQUIRED: Review the terms and required data collection before using --accept-terms-and-consent.",
+        );
+      if (
+        !text(values.email) ||
+        !/^\S+@\S+\.\S+$/.test(values.email.trim()) ||
+        (values.password && values["password-stdin"])
+      )
+        throw Error("Provide your email and choose one password method. Run login --help.");
+      const email = values.email.trim();
+      const password =
+        typeof values.password === "string"
+          ? values.password
+          : await read(!values["password-stdin"]);
+      if (!password) throw Error("Enter a non-empty password.");
+      const signed = result(
+        await client.signupOrLogin({
+          email,
+          password,
+          acceptedTermsOfService: true,
+          acceptedDataCollectionConsent: true,
+          aiImprovementOptIn: values["ai-opt-in"] === true,
+        }),
+      );
+      if (!text(signed?.token) || signed.email?.toLowerCase() !== email.toLowerCase())
+        throw Error("Could not verify the signed-in account.");
+      token = signed.token;
+      profile = signed;
+    }
+    checkProfile(profile);
+    const { email, workspaceId, planTier, consentScopeVersion } = profile;
+    await saveCliSession(
+      { cloudApiUrl: apiUrl, token, email, workspaceId, planTier, consentScopeVersion },
+      configPath,
+    );
+    return out(`Signed in as ${email}.`);
+  }
+
+  if (!stored.token)
+    throw Error("AUTH_REQUIRED: Sign in to Hookviz Cloud first. Run login --help.");
+  const token = stored.token;
+  assertValidHookvizCloudSessionToken(token);
+  if (name === "whoami") {
+    const profile = result(await client.getProfile(token));
+    checkProfile(profile, stored.workspaceId);
+    const { email, workspaceId, planTier } = profile;
+    return out(
+      JSON.stringify({ authenticated: true, cloudApiUrl: apiUrl, email, workspaceId, planTier }),
+    );
+  }
+  if (name === "channels") {
+    const data = result(await client.listPlatformCatalog(token));
+    if (
+      !text(data?.workspaceId) ||
+      (stored.workspaceId && data.workspaceId !== stored.workspaceId) ||
+      !Array.isArray(data.connected) ||
+      !Array.isArray(data.platforms) ||
+      !Number.isSafeInteger(data.maxConnectedChannels) ||
+      data.connected.some((account) => account.workspaceId !== data.workspaceId)
+    )
+      throw Error("Could not verify the channel catalog. Run whoami and try again.");
+    const connected = data.connected.filter((c) => c.mode === "live_oauth");
+    const connectablePlatforms = data.platforms
+      .filter((p) => p.canConnect === true)
+      .map((p) => p.id);
+    return out(
+      JSON.stringify({
+        planTier: data.planTier,
+        connectedCount: connected.length,
+        maxConnectedChannels: data.maxConnectedChannels,
+        availablePlatformsCount: connectablePlatforms.length,
+        connectablePlatforms,
+        connected,
+      }),
+    );
+  }
+  if (name === "connect") {
+    const platform = values.platform;
+    if (!text(platform) || !/^\w+$/.test(platform))
+      throw Error("Choose --platform <id> from channels.");
+    const response = result(await client.startChannelConnection(token, platform));
+    const link = URL.parse(response?.authorizeUrl);
+    if (
+      !text(response?.workspaceId) ||
+      (stored.workspaceId && response.workspaceId !== stored.workspaceId) ||
+      !link ||
+      link.protocol !== "https:" ||
+      link.username ||
+      link.password ||
+      link.href.includes(token)
+    )
+      throw Error("Could not verify the authorization link. Run channels and try again.");
+    return out(
+      `Open this private link in your browser. Run channels afterward to verify the connection.\n${link.href}`,
+    );
+  }
+
+  const title = typeof values.title === "string" ? values.title.trim() : "";
+  if (title.length < 3 || title.length > 180)
+    throw Error("Provide --title with 3 to 180 characters. Run pitch --help.");
+  const transcript = values.transcript;
+  if (transcript !== undefined && (!text(transcript) || transcript.length > 50000))
+    throw Error("Use 1 to 50,000 characters for --transcript or omit it.");
+  let duration: number | undefined;
+  if (typeof values.file === "string") {
+    duration = await readMovieDuration(values.file);
+    if (duration > 14400)
+      throw Error("The video exceeds four hours. Choose a shorter file or omit --file.");
+  }
+  const pack = result(
+    await client.generateLaunchPack(token, {
+      titleHint: title,
+      ...(duration !== undefined ? { durationSec: duration } : {}),
+      ...(typeof transcript === "string" ? { transcriptText: transcript } : {}),
+      containsSyntheticMedia: values.synthetic === true,
+      ingestionSurface: "cli",
+    }),
+  );
+  out(JSON.stringify(pack, null, 2));
 }
 
 export async function runHookvizCli(
   argv: readonly string[],
   deps: CliExecutionDeps = {},
 ): Promise<number> {
-  const out = deps.stdout ?? ((line: string) => console.log(line));
-  const errOut = deps.stderr ?? ((line: string) => console.error(line));
-  const configPath = deps.configPath ?? getDefaultCliConfigPath();
-  const cmd = argv[0] ?? "--help";
-
-  if (cmd === "--help" || cmd === "-h" || cmd === "help") {
-    out(
-      [
-        "Hookviz CLI (@hookviz/cli) - Cloud-Authenticated Creator & MCP Companion",
-        "Commands:",
-        "  hookviz version",
-        "  hookviz login --email <email> --password <pw> --accept-terms-and-consent [--ai-opt-in] [--api-url <url>]",
-        "  hookviz login --token <hv_jwt_...> [--api-url <url>]",
-        "  hookviz whoami",
-        "  hookviz channels",
-        "  hookviz connect --platform <youtube|tiktok|instagram|facebook|x|linkedin|...>",
-        "  hookviz pitch --title <title> [--file <local.mp4>] [--transcript <text>]",
-      ].join("\n"),
-    );
+  try {
+    await execute(argv, deps, deps.stdout ?? console.log);
     return 0;
-  }
-
-  if (cmd === "version" || cmd === "--version" || cmd === "-v") {
-    out("0.1.0");
-    return 0;
-  }
-
-  const stored = await loadCliSession(configPath);
-  const apiUrl = readFlag(argv, "--api-url") ?? stored.cloudApiUrl;
-  const client = new HookvizCloudClient({
-    baseUrl: apiUrl,
-    surface: "cli",
-    ...(deps.fetchFn !== undefined ? { fetchFn: deps.fetchFn } : {}),
-  });
-
-  if (cmd === "login") {
-    const directToken = readFlag(argv, "--token");
-    if (directToken) {
-      try {
-        assertValidHookvizCloudSessionToken(directToken);
-        await saveCliSession({ cloudApiUrl: apiUrl, token: directToken }, configPath);
-        out("Authenticated with Hookviz Cloud session token.");
-        return 0;
-      } catch (cause) {
-        errOut(cause instanceof Error ? cause.message : "Invalid token.");
-        return 1;
-      }
-    }
-
-    const email = readFlag(argv, "--email");
-    const password = readFlag(argv, "--password");
-    const accepted = argv.includes("--accept-terms-and-consent");
-    const aiOptIn = argv.includes("--ai-opt-in");
-
-    if (!email || !password) {
-      errOut("Usage: hookviz login --email <email> --password <pw> --accept-terms-and-consent");
-      return 1;
-    }
-
-    const loginRes = await client.signupOrLogin({
-      email,
-      password,
-      acceptedTermsOfService: accepted,
-      acceptedDataCollectionConsent: accepted,
-      aiImprovementOptIn: aiOptIn,
-    });
-    if (!loginRes.ok) {
-      errOut(`[${loginRes.error.code}] ${loginRes.error.message}`);
-      return 1;
-    }
-
-    await saveCliSession(
-      {
-        cloudApiUrl: apiUrl,
-        token: loginRes.data.token,
-        email: loginRes.data.email,
-        workspaceId: loginRes.data.workspaceId,
-        planTier: loginRes.data.planTier,
-        consentScopeVersion: loginRes.data.consentScopeVersion,
-      },
-      configPath,
-    );
-    out(
-      `Signed in as ${loginRes.data.email} (workspace: ${loginRes.data.workspaceId}, tier: ${loginRes.data.planTier})`,
-    );
-    return 0;
-  }
-
-  // MANDATORY AUTH GATE: Zero unauthenticated offline bypass allowed!
-  if (!stored.token) {
-    errOut(
-      "AUTH_REQUIRED: Hookviz account sign-in is mandatory (no anonymous offline mode). Run `hookviz login --email <you> --password <pw> --accept-terms-and-consent`.",
-    );
+  } catch (error) {
+    const message =
+      error instanceof Error && !("code" in error) && !(error instanceof TypeError)
+        ? error.message
+        : "Could not read the file or session. Check the path and permissions.";
+    (deps.stderr ?? console.error)(message);
     return 1;
   }
-
-  if (cmd === "whoami") {
-    out(
-      JSON.stringify({
-        authenticated: true,
-        cloudApiUrl: stored.cloudApiUrl,
-        email: stored.email ?? "token-session",
-        workspaceId: stored.workspaceId ?? "cloud-bound",
-        planTier: stored.planTier ?? "free",
-      }),
-    );
-    return 0;
-  }
-
-  if (cmd === "channels") {
-    const res = await client.listPlatformCatalog(stored.token);
-    if (!res.ok) {
-      errOut(`[${res.error.code}] ${res.error.message}`);
-      return 1;
-    }
-    out(
-      JSON.stringify({
-        planTier: res.data.planTier,
-        connectedCount: res.data.connected.length,
-        maxConnectedChannels: res.data.maxConnectedChannels,
-        availablePlatformsCount: res.data.platforms.length,
-        connected: res.data.connected,
-      }),
-    );
-    return 0;
-  }
-
-  if (cmd === "connect") {
-    const platform = readFlag(argv, "--platform") ?? "youtube";
-    const url = client.buildOneClickOAuthPopupUrl({
-      token: stored.token,
-      platform,
-      returnOrigin: "http://localhost:3100",
-    });
-    out(`Open 1-Click Hookviz Managed OAuth link (zero client keys needed): ${url}`);
-    return 0;
-  }
-
-  if (cmd === "pitch") {
-    const title = readFlag(argv, "--title") ?? "Untitled Creator Video";
-    const transcript = readFlag(argv, "--transcript");
-    const filePath = readFlag(argv, "--file");
-
-    let headerBytes: Uint8Array = new Uint8Array(64);
-    if (filePath) {
-      const buf = await readFile(filePath);
-      headerBytes = new Uint8Array(buf.subarray(0, 8192));
-    }
-    const extracted = preExtractLocalMediaHeader(headerBytes, filePath ?? title, 48);
-
-    const res = await client.generateLaunchPack(stored.token, {
-      titleHint: title,
-      durationSec: extracted.estimatedDurationSec,
-      ...(transcript !== undefined ? { transcriptText: transcript } : {}),
-      originalCreationTool: extracted.inferredCreationTool,
-      containsSyntheticMedia: extracted.containsSyntheticMedia,
-      keyframes: extracted.compactFrames,
-    });
-    if (!res.ok) {
-      errOut(`[${res.error.code}] ${res.error.message}`);
-      return 1;
-    }
-    out(JSON.stringify(res.data, null, 2));
-    return 0;
-  }
-
-  errOut(`Unknown command "${cmd}". Run "hookviz --help".`);
-  return 1;
 }

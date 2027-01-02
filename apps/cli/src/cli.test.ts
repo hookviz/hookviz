@@ -53,12 +53,12 @@ describe("@hookviz/cli (mandatory cloud auth & zero offline bypass)", () => {
     }
   });
 
-  it("authenticates against Hookviz Cloud with consent and sends pre-extracted frames on pitch", async () => {
+  it("authenticates against Hookviz Cloud with consent and sends a text pitch without invented frames, duration or AI attribution", async () => {
     const dir = await mkdtemp(join(tmpdir(), "hv-cli-cloud-"));
     try {
       const configPath = join(dir, "session.json");
       const calls: string[] = [];
-      const mockFetch: typeof fetch = async (input) => {
+      const mockFetch: typeof fetch = async (input, init) => {
         const url = String(input);
         calls.push(url);
         if (url.endsWith("/api/auth/session")) {
@@ -74,6 +74,12 @@ describe("@hookviz/cli (mandatory cloud auth & zero offline bypass)", () => {
             { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
+        expect(JSON.parse(String(init?.body))).toEqual({
+          titleHint: "Veo 3 Hook Test",
+          containsSyntheticMedia: false,
+          ingestionSurface: "cli",
+          deploymentSurface: "cli",
+        });
         return new Response(
           JSON.stringify({ launchPackId: "hv_pack_01j8x9k2m4p6q8", candidatesCount: 4 }),
           { status: 200, headers: { "Content-Type": "application/json" } },
