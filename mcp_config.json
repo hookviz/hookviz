@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "hookviz-mcp": {
+      "url": "https://api.hookviz.com/mcp"
+    }
+  }
+}

@@ -39,6 +39,71 @@ interface GlamaManifest {
   readonly maintainers?: ReadonlyArray<string>;
 }
 
+interface GeminiExtensionManifest {
+  readonly name?: string;
+  readonly version?: string;
+  readonly description?: string;
+  readonly contextFileName?: string;
+  readonly mcpServers?: Record<
+    string,
+    {
+      readonly httpUrl?: string;
+      readonly url?: string;
+    }
+  >;
+}
+
+interface ClaudePluginManifest {
+  readonly name?: string;
+  readonly version?: string;
+  readonly description?: string;
+  readonly author?: {
+    readonly name?: string;
+    readonly url?: string;
+  };
+  readonly homepage?: string;
+  readonly repository?: string;
+  readonly license?: string;
+  readonly keywords?: ReadonlyArray<string>;
+  readonly skills?: string;
+  readonly mcpServers?: string;
+}
+
+interface ClaudeMcpConfig {
+  readonly mcpServers?: Record<
+    string,
+    {
+      readonly type?: string;
+      readonly url?: string;
+    }
+  >;
+}
+
+interface AntigravityPluginManifest {
+  readonly name?: string;
+  readonly displayName?: string;
+  readonly version?: string;
+  readonly description?: string;
+  readonly logo?: string;
+  readonly suggestedPrompts?: ReadonlyArray<string>;
+  readonly author?: {
+    readonly name?: string;
+    readonly url?: string;
+  };
+  readonly homepage?: string;
+  readonly repository?: string;
+  readonly disabled?: boolean;
+}
+
+interface AntigravityMcpConfig {
+  readonly mcpServers?: Record<
+    string,
+    {
+      readonly url?: string;
+    }
+  >;
+}
+
 interface FundingManifest {
   readonly $schema?: string;
   readonly version?: string;
@@ -92,6 +157,7 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
     const rootPkg = await readJsonFile<PackageJsonShape>("package.json");
     const cliPkg = await readJsonFile<PackageJsonShape>("apps/cli/package.json");
 
+    expect(rootPkg.version).toBe("0.1.1");
     expect(rootPkg.mcpName).toBe("com.hookviz/hookviz");
     expect(rootPkg.repository).toEqual({
       type: "git",
@@ -118,7 +184,7 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
     const descriptionLength = manifest.description?.length ?? 0;
     expect(descriptionLength).toBeGreaterThan(20);
     expect(descriptionLength).toBeLessThanOrEqual(100);
-    expect(manifest.version).toBe("0.1.0");
+    expect(manifest.version).toBe("0.1.1");
     expect(manifest.repository).toEqual({
       url: "https://github.com/hookviz/hookviz",
       source: "github",
@@ -135,6 +201,91 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
 
     expect(glama.$schema).toBe("https://glama.ai/mcp/schemas/server.json");
     expect(glama.maintainers).toContain("byanshupadhyay");
+  });
+
+  it("provides a valid Gemini CLI extension manifest (gemini-extension.json)", async () => {
+    const ext = await readJsonFile<GeminiExtensionManifest>("gemini-extension.json");
+
+    expect(ext.name).toBe("hookviz");
+    expect(ext.version).toBe("0.1.1");
+    expect(typeof ext.description).toBe("string");
+    expect((ext.description ?? "").length).toBeGreaterThan(20);
+    expect(ext.contextFileName).toBe("skills/hookviz/SKILL.md");
+    expect(ext.mcpServers?.hookviz?.httpUrl).toBe("https://api.hookviz.com/mcp");
+  });
+
+  it("provides a valid Claude Code plugin manifest (.claude-plugin/plugin.json) and .mcp.json", async () => {
+    const claudePlugin = await readJsonFile<ClaudePluginManifest>(".claude-plugin/plugin.json");
+    const mcpJson = await readJsonFile<ClaudeMcpConfig>(".mcp.json");
+
+    expect(claudePlugin.name).toBe("hookviz");
+    expect(claudePlugin.version).toBe("0.1.1");
+    expect(typeof claudePlugin.description).toBe("string");
+    expect((claudePlugin.description ?? "").length).toBeGreaterThan(20);
+    expect(claudePlugin.author).toEqual({
+      name: "Hookviz",
+      url: "https://hookviz.com",
+    });
+    expect(claudePlugin.homepage).toBe("https://hookviz.com");
+    expect(claudePlugin.repository).toBe("https://github.com/hookviz/hookviz");
+    expect(claudePlugin.license).toBe("Apache-2.0");
+    expect(claudePlugin.skills).toBe("./skills/");
+    expect(claudePlugin.mcpServers).toBe("./.mcp.json");
+
+    expect(mcpJson.mcpServers?.hookviz).toEqual({
+      type: "http",
+      url: "https://api.hookviz.com/mcp",
+    });
+  });
+
+  it("provides a strict Antigravity native plugin bundle (plugin.json, mcp_config.json, assets/logo.svg)", async () => {
+    const plugin = await readJsonFile<AntigravityPluginManifest>("plugin.json");
+    const mcpConfig = await readJsonFile<AntigravityMcpConfig>("mcp_config.json");
+    const logoSvg = await readFile(join(OPEN_REPO_ROOT, "assets/logo.svg"), "utf8");
+
+    const allowedTopLevelKeys = new Set([
+      "name",
+      "displayName",
+      "version",
+      "description",
+      "logo",
+      "suggestedPrompts",
+      "author",
+      "homepage",
+      "repository",
+      "disabled",
+    ]);
+    for (const key of Object.keys(plugin)) {
+      expect(allowedTopLevelKeys.has(key), `Unexpected top-level key in plugin.json: ${key}`).toBe(
+        true,
+      );
+    }
+
+    expect(plugin.name).toBe("hookviz");
+    expect(plugin.displayName).toBe("Hookviz");
+    expect(plugin.version).toBe("0.1.1");
+    expect(typeof plugin.description).toBe("string");
+    expect((plugin.description ?? "").length).toBeGreaterThan(20);
+    expect(plugin.logo).toBe("assets/logo.svg");
+    expect(plugin.suggestedPrompts).toHaveLength(3);
+    for (const prompt of plugin.suggestedPrompts ?? []) {
+      expect(prompt.trim().length).toBeGreaterThan(15);
+    }
+    expect(plugin.author).toEqual({
+      name: "Hookviz",
+      url: "https://hookviz.com",
+    });
+    expect(plugin.homepage).toBe("https://hookviz.com");
+    expect(plugin.repository).toBe("https://github.com/hookviz/hookviz");
+
+    expect(mcpConfig.mcpServers?.["hookviz-mcp"]).toEqual({
+      url: "https://api.hookviz.com/mcp",
+    });
+
+    expect(logoSvg).toContain('width="128"');
+    expect(logoSvg).toContain('height="128"');
+    expect(logoSvg).toContain('viewBox="0 0 64 64"');
+    expect(logoSvg).toContain("M 58.0 8.0");
   });
 
   it("provides a valid fundingjson.org v1.1.1 manifest for FLOSS/fund and FOSS United", async () => {
@@ -241,6 +392,9 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
     expect(readme.includes("npx @hookviz/cli")).toBe(false);
     expect(readme).toContain("https://api.hookviz.com/mcp");
     expect(readme).toContain("Claude Code");
+    expect(readme).toContain("Gemini CLI");
+    expect(readme).toContain("gemini extensions install https://github.com/hookviz/hookviz");
+    expect(readme).toContain("Antigravity");
     expect(readme).toContain("Cursor");
     expect(readme).toContain("ChatGPT");
     expect(readme).toContain("skills/hookviz/SKILL.md");
@@ -260,6 +414,12 @@ describe("repos/hookviz Wave 7 Registry, Grant, Skill & README Manifests", () =>
       "apps/cli/package.json",
       "server.json",
       "glama.json",
+      "gemini-extension.json",
+      ".claude-plugin/plugin.json",
+      ".mcp.json",
+      "plugin.json",
+      "mcp_config.json",
+      "assets/logo.svg",
       "funding.json",
       "skills/hookviz/SKILL.md",
       "README.md",

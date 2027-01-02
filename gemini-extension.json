@@ -1,0 +1,11 @@
+{
+  "name": "hookviz",
+  "version": "0.1.1",
+  "description": "Post-video AI agent for 0-3s retention checks, safe-zone thumbnails, and 32-channel publishing.",
+  "contextFileName": "skills/hookviz/SKILL.md",
+  "mcpServers": {
+    "hookviz": {
+      "httpUrl": "https://api.hookviz.com/mcp"
+    }
+  }
+}

@@ -96,6 +96,30 @@ Once connected, prompt your agent naturally:
 - *"Package `./final-cut-4k.mp4` for YouTube 16:9 and TikTok 9:16 with safe-zone thumbnails and AI-media disclosure."*
 - *"How is my latest upload doing? Diagnose any 0:00-0:03 retention drop-off and rescue my stalled video."*
 
+### One-Command Plugin & MCP Install
+
+Install Hookviz directly in your agent client using the repository's native plugin manifests (`gemini-extension.json`, `.claude-plugin/plugin.json`, `plugin.json`, `mcp_config.json`, and `.mcp.json`):
+
+- **Claude Code:**
+  ```bash
+  claude mcp add --transport http hookviz https://api.hookviz.com/mcp
+  ```
+  Or load the full plugin bundle (skill + remote MCP) from a checkout:
+  ```bash
+  claude --plugin-dir /path/to/hookviz
+  ```
+- **Gemini CLI:**
+  ```bash
+  gemini extensions install https://github.com/hookviz/hookviz
+  ```
+- **Antigravity:**
+  Install this repository directly as a native plugin bundle (`plugin.json`, `mcp_config.json`, `skills/hookviz/SKILL.md`, and `assets/logo.svg`):
+  ```bash
+  agy plugin install https://github.com/hookviz/hookviz
+  ```
+- **Cursor:**
+  Add `https://api.hookviz.com/mcp` to `.cursor/mcp.json` (see snippet below).
+
 ### Claude Code / Claude Desktop
 
 Add Hookviz in Claude Code with one command:
@@ -190,7 +214,7 @@ flowchart LR
 - **Maintainer:** Ansh Upadhyay ([@byanshupadhyay](https://github.com/byanshupadhyay))
 - **License:** [Apache-2.0](LICENSE)
 - **Community & Contributions:** See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
-- **Registry & Discovery Manifests:** [`server.json`](server.json) (Official MCP Registry `com.hookviz/hookviz`) and [`glama.json`](glama.json) (Glama.ai)
+- **Registry & Discovery Manifests:** [`server.json`](server.json) (Official MCP Registry `com.hookviz/hookviz`), [`gemini-extension.json`](gemini-extension.json) (Gemini CLI), [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) (Claude Code), [`plugin.json`](plugin.json) (Antigravity), and [`glama.json`](glama.json) (Glama.ai)
 - **Funding & Ecosystem Grants:** Compliant with [`funding.json`](funding.json) (`fundingjson.org` v1.1.1) and [`.github/FUNDING.yml`](.github/FUNDING.yml) for Zerodha **FLOSS/fund**, **FOSS United India**, and [GitHub Sponsors](https://github.com/sponsors/byanshupadhyay).
 
 If Hookviz saves you hours after every render and helps your videos clear the `0:00-0:03` retention cliff, please **star [`github.com/hookviz/hookviz`](https://github.com/hookviz/hookviz)** to support open-source creator automation.

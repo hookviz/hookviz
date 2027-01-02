@@ -1,6 +1,6 @@
 {
   "name": "hookviz",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open-source local video companion, CLI, and MCP manifest for Hookviz (0-3s retention rescue and Safe-Zone SVG thumbnails).",
   "private": true,
   "license": "Apache-2.0",

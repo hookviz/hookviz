@@ -1,0 +1,18 @@
+{
+  "name": "hookviz",
+  "displayName": "Hookviz",
+  "version": "0.1.1",
+  "description": "Post-video AI agent for 0-3s retention checks, safe-zone thumbnails, and 32-channel publishing.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Package my finished video cut with 4 title angles and safe-zone thumbnails for YouTube 16:9 and Shorts 9:16",
+    "How is my latest upload doing? Diagnose 0-3s retention drop-offs and draft a rescue title and thumbnail",
+    "Render an editable 16:9 and 9:16 safe-zone thumbnail blueprint and prepare a human-confirmed publish draft"
+  ],
+  "author": {
+    "name": "Hookviz",
+    "url": "https://hookviz.com"
+  },
+  "homepage": "https://hookviz.com",
+  "repository": "https://github.com/hookviz/hookviz"
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none" role="img" aria-label="Hookviz">
+  <style>
+    .mark-primary { fill: #111113; stroke: #FFFFFF; stroke-opacity: 0.22; stroke-width: 0.75; stroke-linejoin: round; }
+    .mark-secondary { fill: #111113; fill-opacity: 0.58; stroke: #FFFFFF; stroke-opacity: 0.18; stroke-width: 0.75; stroke-linejoin: round; }
+    @media (prefers-color-scheme: dark) {
+      .mark-primary { fill: #F4F4F5; stroke: #09090B; stroke-opacity: 0.25; }
+      .mark-secondary { fill: #F4F4F5; fill-opacity: 0.62; stroke: #09090B; stroke-opacity: 0.2; }
+    }
+  </style>
+  <path class="mark-primary" d="M 58.0 8.0 L 6.0 28.0 L 27.0 34.5 Z" />
+  <path class="mark-secondary" d="M 58.0 13.5 L 30.0 38.0 L 36.0 57.0 Z" />
+</svg>
